@@ -1348,8 +1348,8 @@ loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCoVy_-BJcyxTZiJjud3Zoth-n-rUU3aoU",
@@ -1357,57 +1357,133 @@ const firebaseConfig = {
   projectId: "tir-3cb41",
   storageBucket: "tir-3cb41.firebasestorage.app",
   messagingSenderId: "128811700287",
-  appId: "1:128811700287:web:de123e2912bec783d1a88a",
-  measurementId: "G-QB2RLMZBPL"
+  appId: "1:128811700287:web:de123e2912bec783d1a88a"
+};
+const app = initializeApp(firebaseConfig), fs = getFirestore(app), auth = getAuth(app);
+// İkinci bağlantı: admin kullanıcı eklerken kendi oturumu kapanmasın diye
+const auth2 = getAuth(initializeApp(firebaseConfig, 'ikinci'));
+const ADMIN = 'admin@tir-erp.local';
+const email = k => k.trim().toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9._-]/g, '') + '@tir-erp.local';
+const docRef = doc(fs, 'tir_erp_db', DB_KEY);
+const $ = id => document.getElementById(id);
+let rol = null, hazir = false, dur = null;
+
+function setBadge(text, cls) { const b = $('fbSyncBadge'); b.className = 'badge ' + cls; b.textContent = text; }
+
+document.body.insertAdjacentHTML('beforeend', `
+<div id="girisEkrani" style="position:fixed;inset:0;background:#0f172a;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px">
+  <form id="girisForm" class="bg-white rounded p-4 w-100" style="max-width:340px">
+    <h5 class="fw-bold mb-3">TIR ERP Giriş</h5>
+    <input name="k" class="form-control mb-2" placeholder="Kullanıcı adı" autocomplete="username" required>
+    <input name="s" type="password" class="form-control mb-2" placeholder="Şifre" autocomplete="current-password" required>
+    <button class="btn btn-primary w-100">Giriş Yap</button>
+    <div id="girisHata" class="text-danger small mt-2"></div>
+  </form>
+</div>`);
+$('girisForm').onsubmit = async e => {
+  e.preventDefault(); $('girisHata').textContent = '';
+  try { await signInWithEmailAndPassword(auth, email(e.target.k.value), e.target.s.value); }
+  catch (err) { $('girisHata').textContent = 'Giriş yapılamadı: ' + (err.code === 'auth/invalid-credential' ? 'kullanıcı adı veya şifre yanlış.' : err.code); }
+};
+const cikis = async () => { dur?.(); hazir = false; localStorage.removeItem(DB_KEY); await signOut(auth); location.reload(); };
+
+// Kayıtları yetkiye göre buluta yaz
+window.saveDB = db => {
+  if (hazir && rol === 'gor') { showToast('Sadece görüntüleme yetkiniz var.', 'danger'); throw new Error('yetki yok'); }
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  if (!hazir) return;
+  setBadge('Kaydediliyor...', 'bg-warning text-dark');
+  setDoc(docRef, { data: db, updatedAt: new Date().toISOString() })
+    .then(() => setBadge('Ortak Veri Aktif', 'bg-success'))
+    .catch(err => { setBadge('KAYDEDİLEMEDİ', 'bg-danger'); showToast('Buluta kaydedilemedi: ' + err.code, 'danger'); });
+};
+window.__deleteFirestoreDB = () => deleteDoc(docRef);
+const sifirla = window.resetSystem, yukle = window.importBackup;
+window.resetSystem = () => rol === 'admin' ? sifirla() : showToast('Sadece admin sıfırlayabilir.', 'danger');
+window.importBackup = () => rol === 'admin' ? yukle() : showToast('Sadece admin yedek yükleyebilir.', 'danger');
+
+const onceki = window.loadPage;
+window.loadPage = (id, title, cat, el) => {
+  onceki(id, title, cat, el);
+  if (id === 'kullanicilar' && rol === 'admin') kullaniciSayfasi();
 };
 
-const app = initializeApp(firebaseConfig);
-const dbFs = getFirestore(app);
-if (typeof window !== "undefined") {
-  try { getAnalytics(app); } catch {}
+async function kullaniciSayfasi() {
+  const ws = $('app-workspace');
+  ws.innerHTML = renderBackHomeBar() + `
+  <form id="kForm" class="card-panel mb-3 row g-2">
+    <div class="col-md-3"><input name="k" class="form-control" placeholder="Kullanıcı adı" required minlength="3"></div>
+    <div class="col-md-3"><input name="s" class="form-control" placeholder="Şifre (en az 6)" required minlength="6"></div>
+    <div class="col-md-3"><select name="r" class="form-select"><option value="duzenle">Görür + ekler/düzenler/siler</option><option value="gor">Sadece görür</option></select></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100">Kullanıcı Ekle</button></div>
+  </form>
+  <div class="card-panel"><table class="table"><thead><tr><th>Kullanıcı</th><th>Yetki</th><th></th></tr></thead><tbody id="kListe"></tbody></table></div>`;
+  $('kForm').onsubmit = ekle;
+  const liste = await getDocs(collection(fs, 'kullanicilar')), tb = $('kListe');
+  if (!tb) return;
+  liste.forEach(d => {
+    const u = d.data(), tr = tb.insertRow();
+    tr.innerHTML = `<td>${esc(u.ad)}</td><td><select class="form-select form-select-sm"><option value="duzenle">Düzenleyebilir</option><option value="gor">Sadece görür</option></select></td><td><button class="btn btn-sm btn-outline-danger">Erişimi Kaldır</button></td>`;
+    const sec = tr.querySelector('select');
+    sec.value = u.rol;
+    sec.onchange = () => setDoc(d.ref, { ad: u.ad, rol: sec.value }).then(() => showToast('Yetki güncellendi.'));
+    tr.querySelector('button').onclick = () => confirm(u.ad + ' artık giremesin mi?') && deleteDoc(d.ref).then(kullaniciSayfasi);
+  });
 }
 
-const docRef = doc(dbFs, "tir_erp_db", DB_KEY);
-const badge = document.getElementById("fbSyncBadge");
-
-function setBadge(text, cls) {
-  if (!badge) return;
-  badge.className = `badge ${cls}`;
-  badge.textContent = text;
-}
-
-window.__syncFirestoreDB = async function (payload) {
+async function ekle(e) {
+  e.preventDefault();
+  const f = e.target, mail = email(f.k.value), sifre = f.s.value;
+  if (mail === ADMIN || mail.indexOf('@') < 3) return showToast('Bu kullanıcı adı kullanılamaz.', 'danger');
   try {
-    setBadge("Kaydediliyor...", "bg-warning text-dark");
-    await setDoc(docRef, { data: payload, updatedAt: new Date().toISOString() }, { merge: true });
-    setBadge("Firestore Aktif", "bg-success");
-  } catch (err) {
-    setBadge("Yerel Mod (Kural/Ağ)", "bg-danger");
-    console.warn("Firestore yazma hatası:", err);
-  }
-};
-
-window.__deleteFirestoreDB = function () {
-  return deleteDoc(docRef).catch(() => {});
-};
-
-(async () => {
-  try {
-    const snap = await getDoc(docRef);
-    if (snap.exists() && snap.data()?.data) {
-      const remote = snap.data().data;
-      const def = createDefaultDB();
-      Object.keys(def).forEach(k => { if (!Array.isArray(remote[k])) remote[k] = []; });
-      localStorage.setItem(DB_KEY, JSON.stringify(remote));
-      if (typeof yenile === "function") yenile();
-      else loadPage("dashboard", "Ana Sayfa / Operasyon Paneli");
+    let c;
+    try { c = await createUserWithEmailAndPassword(auth2, mail, sifre); }
+    catch (err) {
+      if (err.code !== 'auth/email-already-in-use') throw err;
+      c = await signInWithEmailAndPassword(auth2, mail, sifre); // eski kullanıcıya erişimi geri ver
     }
-    setBadge("Firestore Aktif", "bg-success");
-  } catch (err) {
-    setBadge("Yerel Mod (Kural/Ağ)", "bg-warning text-dark");
-    console.warn("Firestore okuma hatası:", err);
-  }
-})();
+    await setDoc(doc(fs, 'kullanicilar', c.user.uid), { ad: mail.split('@')[0], rol: f.r.value });
+    await signOut(auth2);
+    showToast('Kullanıcı eklendi: ' + mail.split('@')[0]);
+    kullaniciSayfasi();
+  } catch (err) { showToast('Eklenemedi: ' + err.code, 'danger'); }
+}
+
+onAuthStateChanged(auth, async user => {
+  if (!user) return setBadge('Giriş bekleniyor', 'bg-secondary');
+  try {
+    if (user.email === ADMIN) rol = 'admin';
+    else {
+      const k = await getDoc(doc(fs, 'kullanicilar', user.uid));
+      if (!k.exists()) { await signOut(auth); $('girisHata').textContent = 'Bu kullanıcının erişimi yok.'; return; }
+      rol = k.data().rol;
+    }
+  } catch (err) { $('girisHata').textContent = 'Veritabanı hatası: ' + err.code + ' (kuralları kontrol edin)'; return; }
+
+  document.querySelector('#sidebar .p-2').insertAdjacentHTML('beforeend',
+    (rol === 'admin' ? `<a class="submenu-item rounded ps-3" onclick="loadPage('kullanicilar','Kullanıcılar ve Yetkiler','Yönetim',this)"><i class="fa-solid fa-users me-2 text-info"></i> Kullanıcılar ve Yetkiler</a>` : '') +
+    `<a class="submenu-item rounded ps-3" id="cikisBtn"><i class="fa-solid fa-right-from-bracket me-2 text-danger"></i> Çıkış (${esc(user.email.split('@')[0])})</a>`);
+  $('cikisBtn').onclick = cikis;
+
+  dur = onSnapshot(docRef, snap => {
+    if (snap.metadata.hasPendingWrites) return;
+    if (!snap.exists() && snap.metadata.fromCache) return;
+    if (snap.exists()) {
+      const eski = localStorage.getItem(DB_KEY);
+      if (!hazir && eski && !localStorage.getItem(DB_KEY + '_onceki')) localStorage.setItem(DB_KEY + '_onceki', eski);
+      localStorage.setItem(DB_KEY, JSON.stringify({ ...createDefaultDB(), ...snap.data().data }));
+      hazir = true;
+    } else {
+      hazir = true;
+      // İlk kurulum: admin'in bilgisayarındaki mevcut veriler buluta taşınır
+      if (rol === 'admin') window.saveDB(getDB()); else localStorage.setItem(DB_KEY, JSON.stringify(createDefaultDB()));
+    }
+    $('girisEkrani').style.display = 'none';
+    setBadge('Ortak Veri Aktif', 'bg-success');
+    // Form doldururken sayfayı yenileme
+    if (!cur[0].startsWith('yeni_') && cur[0] !== 'kullanicilar') yenile();
+  }, err => { setBadge('Bağlantı hatası', 'bg-danger'); $('girisHata').textContent = 'Veri okunamadı: ' + err.code; });
+});
 </script>
 </body>
 </html>
