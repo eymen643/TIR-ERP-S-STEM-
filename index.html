@@ -400,6 +400,7 @@ function getDB() {
         });
         return d;
     } catch {
+        localStorage.setItem(DB_KEY + "_bozuk_" + Date.now(), raw);
         const fresh = createDefaultDB();
         saveDB(fresh);
         return fresh;
@@ -921,7 +922,7 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
             let cells = '';
             for (let d = 1; d <= daysInMonth; d++) {
                 const dayDate = `${monthStr}-${String(d).padStart(2, '0')}`;
-                const active = db.seferler.find(s => s.aracId === arac.id && dayDate >= s.cikisTarih && dayDate <= (s.gercekVarisTarih || s.tahminiVaris));
+                const active = db.seferler.find(s => s.aracId === arac.id && dayDate >= s.cikisTarih && dayDate <= (s.gercekVarisTarih || (isSeferOverdue(s) ? today : s.tahminiVaris)));
                 if (active) {
                     const cls = active.durum === 'Kapalı' ? 'gantt-bar-closed' : (isSeferOverdue(active) ? 'gantt-bar-late' : 'gantt-bar-rent');
                     cells += `<td class="gantt-day-cell p-0" title="${esc(arac.plaka)}: ${esc(active.cikisYer)} → ${esc(active.varisYer)} (${esc(active.kaptanAd)})"><div class="${cls}">${dayDate === active.cikisTarih || d === 1 ? `${esc(active.cikisYer)}→${esc(active.varisYer)}` : ''}</div></td>`;
@@ -1232,6 +1233,125 @@ function resetSystem() {
 }
 
 renderSidebar();
+loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
+</script>
+<script>
+// ===== Ek modül: düzenleme, belge takibi, filo özeti, fatura, Excel, güvenlik kontrolleri =====
+const _load = loadPage, _saveSefer = saveSefer, _saveTir = saveTir, _delSefer = deleteSefer, _delItem = deleteItem, _close = confirmCloseSefer;
+let cur = ['dashboard', 'Ana Sayfa / Operasyon Paneli'], yukId = null, ay = '';
+const tl = n => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
+const yenile = () => loadPage(...cur);
+const BELGE = {k1Bitis:'K1 / R2', muayeneBitis:'Muayene', sigortaBitis:'Sigorta / Kasko', takografBitis:'Takograf', egzozBitis:'Egzoz'};
+const belgeler = db => db.araclar.flatMap(a => Object.entries(BELGE).filter(([k]) => a[k]).map(([k, ad]) =>
+  ({plaka:a.plaka, ad, tarih:a[k], gun:Math.round((new Date(a[k]) - new Date(getTodayStr())) / 864e5)}))).sort((x, y) => x.gun - y.gun);
+const tablo = (bas, satir) => `<div class="card-panel mb-3"><div class="table-responsive"><table class="table table-hover border"><thead><tr>${bas.map(b => `<th>${b}</th>`).join('')}</tr></thead><tbody>${satir.map(r => `<tr class="${r.cls || ''}">${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${bas.length}" class="text-center text-muted">Kayıt yok.</td></tr>`}</tbody></table></div></div>`;
+const belgeTablo = list => tablo(['Plaka','Belge','Bitiş','Durum'], list.map(b => Object.assign([esc(b.plaka), b.ad, b.tarih, b.gun < 0 ? `${-b.gun} gün geçti` : `${b.gun} gün kaldı`], {cls: b.gun < 0 ? 'table-danger' : b.gun <= 30 ? 'table-warning' : ''})));
+
+loadPage = function (id, title, cat, el) {
+  cur = [id, title, cat];
+  if (id !== 'yeni_sefer') yukId = null;
+  _load(id === 'filo_ozeti' || id === 'belge_takibi' ? 'dashboard' : id, title, cat, el);
+  const ws = document.getElementById('app-workspace'), db = getDB();
+  if (id === 'belge_takibi') ws.innerHTML = renderBackHomeBar() + belgeTablo(belgeler(db));
+  if (id === 'filo_ozeti') {
+    const inAy = t => !ay || (t || '').startsWith(ay);
+    ws.innerHTML = renderBackHomeBar(`<label class="small">Ay: <input type="month" value="${ay}" onchange="ay=this.value;yenile()"></label>`) +
+      tablo(['Plaka','Sefer','Navlun','Gider','Net'], db.araclar.map(a => {
+        const s = db.seferler.filter(x => x.aracId === a.id && inAy(x.cikisTarih));
+        const gelir = s.reduce((t, x) => t + Number(x.navlunTutar || 0), 0);
+        const gider = s.reduce((t, x) => t + Number(x.avansTutar || 0) + Number(x.kapanisGider || 0) + Number(x.kapanisYolluk || 0), 0)
+          + db.digerIslemler.filter(g => g.plaka === a.plaka && inAy(g.tarih)).reduce((t, g) => t + Number(g.tutar || 0), 0);
+        return [esc(a.plaka), s.length, tl(gelir), tl(gider), `<b>${tl(gelir - gider)}</b>`];
+      }));
+  }
+  if (id === 'dashboard') {
+    const yakin = belgeler(db).filter(b => b.gun <= 30);
+    if (yakin.length) ws.insertAdjacentHTML('beforeend', '<h6 class="fw-bold mt-3">Süresi dolan / 30 gün içinde dolacak belgeler</h6>' + belgeTablo(yakin));
+  }
+  if (id === 'kaptan_listesi') ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-primary" onclick="loadPage('yeni_kaptan','Yeni Kaptan Ekle')">+ Yeni Kaptan</button>`) +
+    tablo(['Ad Soyad','Telefon','SRC','Ehliyet','Maaş','İşlem'], db.kaptanlar.map(k => [esc(k.adSoyad), esc(k.telefon), esc(k.srcBelge), esc(k.ehliyet), tl(k.maas), `<button class="btn btn-sm btn-outline-danger" onclick="deleteItem('kaptanlar','${k.id}')">Sil</button>`]));
+  ws.querySelectorAll('[onclick^="deleteItem("],[onclick^="deleteSefer("]').forEach(b => {
+    const q = [...b.getAttribute('onclick').matchAll(/'([^']*)'/g)].map(m => m[1]);
+    const [t, i] = b.getAttribute('onclick').startsWith('deleteSefer') ? ['seferler', q[0]] : q;
+    b.insertAdjacentHTML('beforebegin', `<button class="btn btn-sm btn-outline-primary me-1" onclick="duzenle('${t}','${i}')">Düzenle</button>`);
+    const r = db[t].find(x => x.id === i);
+    if (t === 'seferler' && r && r.durum === 'Kapalı') b.insertAdjacentHTML('beforebegin', `<button class="btn btn-sm btn-outline-success me-1" onclick="fatura('${i}')">${r.faturaKesildi ? 'Fatura ✓' : 'Fatura kesildi'}</button>`);
+  });
+  if (ws.querySelector('table:not(.gantt-table)')) ws.insertAdjacentHTML('afterbegin', '<button class="btn btn-sm btn-success mb-2" onclick="excel()">Excel\'e aktar (CSV)</button>');
+};
+
+function fatura(id) { const db = getDB(), s = db.seferler.find(x => x.id === id); s.faturaKesildi = !s.faturaKesildi; saveDB(db); yenile(); }
+
+function excel() {
+  const csv = [...document.querySelector('#app-workspace table').rows].map(r => [...r.cells].filter(c => !c.querySelector('button'))
+    .map(c => { let v = c.innerText.replace(/\s+/g, ' ').trim(); if (/^[=+@-]/.test(v) && isNaN(v.replace(/[.,₺ ]/g, ''))) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv'}));
+  a.download = `${cur[0]}_${getTodayStr()}.csv`; a.click();
+}
+
+const ALAN = {
+  araclar: 'plaka marka model yil motorNo sasiNo ruhsatNo km renk sube dorsePlaka dorseTipi dorseMarka tonaj k1Bitis muayeneBitis sigortaBitis takografBitis egzozBitis notlar',
+  kaptanlar: 'adSoyad telefon tcNo srcBelge ehliyet maas', cariler: 'unvan vergiNo telefon adres',
+  yukTalepleri: 'musteriAd cikisYer varisYer yukBilgi navlunTutar',
+  seferler: 'kaptanAd musteriAd cikisYer varisYer yukBilgi navlunTutar cikisTarih tahminiVaris avansTutar kapanisYolluk kapanisGider notlar',
+  digerIslemler: 'plaka baslik tarih tutar'
+};
+const AD = {plaka:'Plaka',marka:'Marka',model:'Model',yil:'Yıl',motorNo:'Motor No',sasiNo:'Şasi No',ruhsatNo:'Ruhsat No',km:'KM',renk:'Renk',sube:'Şube',dorsePlaka:'Dorse Plaka',dorseTipi:'Dorse Tipi',dorseMarka:'Dorse Marka',tonaj:'Tonaj',notlar:'Not',adSoyad:'Ad Soyad',telefon:'Telefon',tcNo:'TC No',srcBelge:'SRC',ehliyet:'Ehliyet',maas:'Maaş',unvan:'Ünvan',vergiNo:'Vergi No',adres:'Adres',musteriAd:'Müşteri',cikisYer:'Çıkış',varisYer:'Varış',yukBilgi:'Yük',navlunTutar:'Navlun',kaptanAd:'Kaptan',cikisTarih:'Çıkış Tarihi',tahminiVaris:'Tahmini Varış',avansTutar:'Avans',kapanisYolluk:'Yolluk',kapanisGider:'Yol Gideri',baslik:'Açıklama',tarih:'Tarih',tutar:'Tutar',...BELGE};
+
+document.body.insertAdjacentHTML('beforeend', '<div class="modal fade" id="edit" tabindex="-1"><div class="modal-dialog modal-lg"><form class="modal-content" onsubmit="kaydet(event)"><div class="modal-header">Kaydı Düzenle</div><div class="modal-body row g-2" id="editBody"></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button><button class="btn btn-primary">Kaydet</button></div></form></div></div>');
+let hedef;
+const modal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('edit'));
+function duzenle(t, id) {
+  const r = getDB()[t].find(x => x.id === id); hedef = [t, id];
+  document.getElementById('editBody').innerHTML = ALAN[t].split(' ').filter(k => !(t === 'digerIslemler' && k === 'plaka')).map(k =>
+    `<label class="col-md-4 small">${AD[k]}<input class="form-control" name="${k}" value="${esc(r[k])}" type="${/Bitis|Tarih|tarih|Varis$/.test(k) ? 'date' : /^(km|yil|maas|tutar)$|Tutar|Yolluk|Gider/.test(k) ? 'number' : 'text'}" step="any"></label>`).join('');
+  modal().show();
+}
+function kaydet(e) {
+  e.preventDefault();
+  const [t, id] = hedef, db = getDB(), r = db[t].find(x => x.id === id), v = Object.fromEntries(new FormData(e.target));
+  if (t === 'araclar') {
+    v.plaka = v.plaka.toUpperCase().trim();
+    if (!v.plaka || db.araclar.some(a => a.id !== id && a.plaka === v.plaka)) return showToast('Plaka boş veya başka araçta kayıtlı.', 'danger');
+    db.seferler.filter(s => s.aracId === id).forEach(s => { s.plaka = v.plaka; s.dorsePlaka = v.dorsePlaka; });
+    db.digerIslemler.filter(g => g.plaka === r.plaka).forEach(g => g.plaka = v.plaka);
+  }
+  Object.assign(r, v); saveDB(db); modal().hide(); showToast('Güncellendi.'); yenile();
+}
+
+// Kontroller
+saveTir = e => {
+  e.preventDefault();
+  const p = e.target.plaka.value.toUpperCase().trim();
+  if (getDB().araclar.some(a => a.plaka === p)) return showToast('Bu plaka zaten kayıtlı.', 'danger');
+  _saveTir(e);
+};
+yukToSefer = id => { pendingYukForSefer = getDB().yukTalepleri.find(y => y.id === id); loadPage('yeni_sefer', 'Yeni Sefer Aç'); yukId = id; };
+saveSefer = e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.tahminiVaris.value < f.cikisTarih.value) return showToast('Varış tarihi çıkıştan önce olamaz.', 'danger');
+  if (getDB().seferler.some(s => s.durum === 'Açık' && s.kaptanAd === f.kaptanAd.value)) return showToast('Bu kaptan şu an başka seferde.', 'danger');
+  const y = yukId; _saveSefer(e);
+  if (y) { const db = getDB(); db.yukTalepleri.find(x => x.id === y).durum = 'Sefere Çevrildi'; db.seferler.at(-1).yukId = y; saveDB(db); }
+};
+deleteSefer = id => {
+  const s = getDB().seferler.find(x => x.id === id); _delSefer(id);
+  const db = getDB(), y = db.yukTalepleri.find(x => x.id === s.yukId);
+  if (y && !db.seferler.some(x => x.id === id)) { y.durum = 'Açık'; saveDB(db); }
+};
+deleteItem = (t, id) => {
+  if (t === 'araclar' && getDB().seferler.some(s => s.aracId === id)) return showToast('Sefer geçmişi olan araç silinemez.', 'warning');
+  _delItem(t, id, cur[0], cur[1]);
+};
+confirmCloseSefer = e => {
+  const s = getDB().seferler.find(x => x.id === document.getElementById('closeSeferId').value);
+  const t = getDB().araclar.find(a => a.id === s.aracId);
+  if (document.getElementById('closeVarisTarih').value < s.cikisTarih || (t && Number(document.getElementById('closeVarisKm').value) < t.km)) { e.preventDefault(); return showToast('Varış tarihi veya KM öncekinden küçük olamaz.', 'danger'); }
+  _close(e);
+};
+openAI = () => loadPage('filo_ozeti', 'Filo Özeti');
 loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
 </script>
 </body>
