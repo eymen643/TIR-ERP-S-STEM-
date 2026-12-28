@@ -1362,8 +1362,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig), fs = getFirestore(app), auth = getAuth(app);
 // İkinci bağlantı: admin kullanıcı eklerken kendi oturumu kapanmasın diye
 const auth2 = getAuth(initializeApp(firebaseConfig, 'ikinci'));
-const ADMIN = 'admin@tir-erp.local';
-const email = k => k.trim().toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9._-]/g, '') + '@tir-erp.local';
+const ADMIN = 'master@tir-erp.local';
+const email = k => k.trim().split('@')[0].toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9._-]/g, '') + '@tir-erp.local';
 const docRef = doc(fs, 'tir_erp_db', DB_KEY);
 const $ = id => document.getElementById(id);
 let rol = null, hazir = false, dur = null;
@@ -1374,8 +1374,9 @@ document.body.insertAdjacentHTML('beforeend', `
 <div id="girisEkrani" style="position:fixed;inset:0;background:#0f172a;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px">
   <form id="girisForm" class="bg-white rounded p-4 w-100" style="max-width:340px">
     <h5 class="fw-bold mb-3">TIR ERP Giriş</h5>
-    <input name="k" class="form-control mb-2" placeholder="Kullanıcı adı" autocomplete="username" required>
-    <input name="s" type="password" class="form-control mb-2" placeholder="Şifre" autocomplete="current-password" required>
+    <input name="k" class="form-control mb-2" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    <input name="s" type="password" class="form-control mb-2" placeholder="Şifre" autocomplete="new-password" required>
+    <label class="small mb-2"><input type="checkbox" onchange="this.form.s.type=this.checked?'text':'password'"> Şifreyi göster</label>
     <button class="btn btn-primary w-100">Giriş Yap</button>
     <div id="girisHata" class="text-danger small mt-2"></div>
   </form>
@@ -1383,7 +1384,7 @@ document.body.insertAdjacentHTML('beforeend', `
 $('girisForm').onsubmit = async e => {
   e.preventDefault(); $('girisHata').textContent = '';
   try { await signInWithEmailAndPassword(auth, email(e.target.k.value), e.target.s.value); }
-  catch (err) { $('girisHata').textContent = 'Giriş yapılamadı: ' + (err.code === 'auth/invalid-credential' ? 'kullanıcı adı veya şifre yanlış.' : err.code); }
+  catch (err) { $('girisHata').textContent = 'Giriş yapılamadı: ' + (err.code === 'auth/invalid-credential' ? email(e.target.k.value).split('@')[0] + ' için kullanıcı adı veya şifre yanlış.' : err.code); }
 };
 const cikis = async () => { dur?.(); hazir = false; localStorage.removeItem(DB_KEY); await signOut(auth); location.reload(); };
 
