@@ -224,7 +224,7 @@
     <div class="px-3 py-2 bg-dark border-bottom border-secondary d-flex justify-content-between align-items-center">
         <div class="small">
             <div class="text-white fw-bold">Operasyon Paneli</div>
-            <span class="badge bg-info text-dark" style="font-size:0.7rem;">Açık Erişim</span>
+            <span class="badge bg-info text-dark" id="fbSyncBadge" style="font-size:0.7rem;">Firestore Bağlanıyor...</span>
         </div>
     </div>
     <div class="menu-search">
@@ -409,6 +409,9 @@ function getDB() {
 
 function saveDB(db) {
     localStorage.setItem(DB_KEY, JSON.stringify(db));
+    if (typeof window.__syncFirestoreDB === 'function') {
+        window.__syncFirestoreDB(db);
+    }
 }
 
 function formatTirLabel(a) {
@@ -546,7 +549,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
     const db = getDB();
     const today = getTodayStr();
 
-    // ANA SAYFA
     if (pageId === 'dashboard') {
         const bos = db.araclar.filter(a => a.durum === 'Boş').length;
         const yolda = db.seferler.filter(s => s.durum === 'Açık');
@@ -607,7 +609,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // YENİ ÇEKİCİ / DORSE EKLE (Motor No, Şasi No, Ruhsat ve Tüm Detaylar)
     if (pageId === 'yeni_tir') {
         ws.innerHTML = renderBackHomeBar(`
             <button class="btn btn-sm btn-outline-primary" onclick="loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse Filosu')">Tır Listesi</button>
@@ -655,7 +656,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // DETAYLI TIR LİSTESİ (Motor No, Şasi No, Ruhsat, Belgeler Hepsi Görünür)
     if (pageId === 'detayli_tir_listesi') {
         ws.innerHTML = renderBackHomeBar(`
             <button class="btn btn-sm btn-outline-primary" onclick="loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse Filosu')">Temel Görünüm</button>
@@ -700,7 +700,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // NORMAL / TEMEL TIR LİSTELERİ
     if (['tum_tirlar', 'bos_tirlar', 'yoldaki_tirlar', 'sanayideki_tirlar', 'belge_takibi'].includes(pageId)) {
         let list = db.araclar;
         if (pageId === 'bos_tirlar') list = list.filter(a => a.durum === 'Boş');
@@ -725,7 +724,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // YENİ KAPTAN EKLE (SADECE BURADAN EKLENİR)
     if (pageId === 'yeni_kaptan') {
         ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-outline-dark" onclick="loadPage('kaptan_listesi', 'Kaptan Listesi', 'Kaptanlar (Sürücüler)')">Kaptan Listesini Gör</button>`) + `
         <div class="card-panel">
@@ -745,7 +743,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // KAPTAN LİSTESİ (EKLEME FORMU YOK, SADECE İSİMLER/LİSTE)
     if (pageId === 'kaptan_listesi') {
         ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-primary" onclick="loadPage('yeni_kaptan', 'Yeni Kaptan Ekle', 'Kaptanlar (Sürücüler)')">+ Yeni Kaptan Ekle</button>`) + `
         <div class="card-panel">
@@ -761,7 +758,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // YENİ CARİ EKLE (SADECE BURADAN EKLENİR)
     if (pageId === 'yeni_cari') {
         ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-outline-dark" onclick="loadPage('cari_listesi', 'Cari Listesi', 'Cariler')">Cari Listesini Gör</button>`) + `
         <div class="card-panel">
@@ -779,7 +775,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // CARİ LİSTESİ (EKLEME FORMU YOK, SADECE LİSTE)
     if (pageId === 'cari_listesi') {
         ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-primary" onclick="loadPage('yeni_cari', 'Yeni Firma / Müşteri Cari', 'Cariler')">+ Yeni Cari Ekle</button>`) + `
         <div class="card-panel"><div class="table-responsive"><table class="table table-hover border"><thead><tr><th>Ünvan</th><th>Vergi / TC</th><th>Telefon</th><th>İşlem</th></tr></thead><tbody>
@@ -793,7 +788,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // YENİ YÜK TALEBİ (SADECE BURADAN EKLENİR)
     if (pageId === 'yeni_yuk_talebi') {
         ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-outline-dark" onclick="loadPage('acik_yuk_talepleri', 'Açık Yük Talepleri', 'Yük Talepleri & Planlama')">Açık Yük Talepleri</button>`) + `
         <div class="card-panel">
@@ -812,7 +806,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // YÜK TALEPLERİ LİSTESİ (EKLEME FORMU YOK, SADECE LİSTE)
     if (['acik_yuk_talepleri', 'tum_yuk_talepleri'].includes(pageId)) {
         const list = pageId === 'acik_yuk_talepleri' ? db.yukTalepleri.filter(y => y.durum === 'Açık') : db.yukTalepleri;
         ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-success" onclick="loadPage('yeni_yuk_talebi', 'Yeni Yük Talebi Gir', 'Yük Talepleri & Planlama')">+ Yeni Yük Talebi</button>`) + `
@@ -834,7 +827,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // YENİ SEFER
     if (pageId === 'yeni_sefer') {
         const bosTirlar = db.araclar.filter(a => a.durum === 'Boş');
         const pre = pendingYukForSefer;
@@ -877,7 +869,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // SEFER LİSTELERİ
     if (['tum_seferler', 'acik_seferler', 'kapali_seferler', 'geciken_seferler', 'faturasi_kesilmeyen_seferler'].includes(pageId)) {
         let list = db.seferler;
         if (pageId === 'acik_seferler') list = list.filter(s => s.durum === 'Açık');
@@ -888,7 +879,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // FİNANS / ANALİZ
     if (pageId === 'finans_ozeti') {
         const navlunTop = db.seferler.reduce((t, s) => t + Number(s.navlunTutar || 0), 0);
         const seferGider = db.seferler.reduce((t, s) => t + Number(s.avansTutar || 0) + Number(s.kapanisGider || 0) + Number(s.kapanisYolluk || 0), 0);
@@ -908,7 +898,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // TAKVİM
     if (pageId === 'arac_calisma_takvimi') {
         const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
         const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
@@ -940,7 +929,6 @@ function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
         return;
     }
 
-    // DİĞER MODÜLLER (Servis, Lastik, Mazot/HGS/Kantar, Hasar)
     const recs = db.digerIslemler.filter(x => x.modul === pageId);
     ws.innerHTML = renderBackHomeBar() + `
     <div class="card-panel mb-3">
@@ -1215,7 +1203,7 @@ function importBackup() {
             try {
                 const d = JSON.parse(r.result);
                 if (!Array.isArray(d.araclar)) throw 0;
-                localStorage.setItem(DB_KEY, JSON.stringify(d));
+                saveDB(d);
                 showToast('Yedek yüklendi.');
                 loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
             } catch { showToast('Geçersiz yedek dosyası.', 'danger'); }
@@ -1228,7 +1216,11 @@ function importBackup() {
 function resetSystem() {
     if (confirm('Tüm tır ve sefer verileri sıfırlansın mı?')) {
         localStorage.removeItem(DB_KEY);
-        location.reload();
+        if (typeof window.__deleteFirestoreDB === 'function') {
+            window.__deleteFirestoreDB().finally(() => location.reload());
+        } else {
+            location.reload();
+        }
     }
 }
 
@@ -1320,7 +1312,6 @@ function kaydet(e) {
   Object.assign(r, v); saveDB(db); modal().hide(); showToast('Güncellendi.'); yenile();
 }
 
-// Kontroller
 saveTir = e => {
   e.preventDefault();
   const p = e.target.plaka.value.toUpperCase().trim();
@@ -1353,6 +1344,70 @@ confirmCloseSefer = e => {
 };
 openAI = () => loadPage('filo_ozeti', 'Filo Özeti');
 loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCoVy_-BJcyxTZiJjud3Zoth-n-rUU3aoU",
+  authDomain: "tir-3cb41.firebaseapp.com",
+  projectId: "tir-3cb41",
+  storageBucket: "tir-3cb41.firebasestorage.app",
+  messagingSenderId: "128811700287",
+  appId: "1:128811700287:web:de123e2912bec783d1a88a",
+  measurementId: "G-QB2RLMZBPL"
+};
+
+const app = initializeApp(firebaseConfig);
+const dbFs = getFirestore(app);
+if (typeof window !== "undefined") {
+  try { getAnalytics(app); } catch {}
+}
+
+const docRef = doc(dbFs, "tir_erp_db", DB_KEY);
+const badge = document.getElementById("fbSyncBadge");
+
+function setBadge(text, cls) {
+  if (!badge) return;
+  badge.className = `badge ${cls}`;
+  badge.textContent = text;
+}
+
+window.__syncFirestoreDB = async function (payload) {
+  try {
+    setBadge("Kaydediliyor...", "bg-warning text-dark");
+    await setDoc(docRef, { data: payload, updatedAt: new Date().toISOString() }, { merge: true });
+    setBadge("Firestore Aktif", "bg-success");
+  } catch (err) {
+    setBadge("Yerel Mod (Kural/Ağ)", "bg-danger");
+    console.warn("Firestore yazma hatası:", err);
+  }
+};
+
+window.__deleteFirestoreDB = function () {
+  return deleteDoc(docRef).catch(() => {});
+};
+
+(async () => {
+  try {
+    const snap = await getDoc(docRef);
+    if (snap.exists() && snap.data()?.data) {
+      const remote = snap.data().data;
+      const def = createDefaultDB();
+      Object.keys(def).forEach(k => { if (!Array.isArray(remote[k])) remote[k] = []; });
+      localStorage.setItem(DB_KEY, JSON.stringify(remote));
+      if (typeof yenile === "function") yenile();
+      else loadPage("dashboard", "Ana Sayfa / Operasyon Paneli");
+    }
+    setBadge("Firestore Aktif", "bg-success");
+  } catch (err) {
+    setBadge("Yerel Mod (Kural/Ağ)", "bg-warning text-dark");
+    console.warn("Firestore okuma hatası:", err);
+  }
+})();
 </script>
 </body>
 </html>
