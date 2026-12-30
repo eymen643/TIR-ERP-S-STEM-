@@ -99,20 +99,20 @@ const S = (t, s) => ({ t, f: s.split(',').map(p => {
   return { k, req: !!r, l, y, o };
 }) });
 const SCH = {
-  araclar: S('Çekiciler', 'plaka*:Çekici Plaka,marka*:Marka,model:Model,yil:Model Yılı,km:KM#,motorNo:Motor No,sasiNo:Şasi No,ruhsatNo:Ruhsat No,renk:Renk,dingilSayisi:Dingil Sayısı,sube:Şube / Garaj,dorseId:Bağlı Dorse@dorseler,durum:Durum=Aktif|Serviste,muayeneBitis:Muayene Bitiş!,sigortaBitis:Sigorta Bitiş!,k1Bitis:K1 / R2 Bitiş!,takografBitis:Takograf Bitiş!,egzozBitis:Egzoz Bitiş!,bakimTarih:Sonraki Bakım!,notlar:Not'),
-  dorseler: S('Dorseler', 'plaka*:Dorse Plaka,tip:Tip=Tenteli|Frigo|Damper|Lowbed|Sal|Konteyner|Tanker,marka:Marka / Model,tonaj:Tonaj,durum:Durum=Aktif|Serviste,muayeneBitis:Muayene Bitiş!,sigortaBitis:Sigorta Bitiş!,bakimTarih:Sonraki Bakım!,notlar:Not'),
-  seferler: S('Seferler', 'aracId*:Çekici@araclar,dorseId:Dorse@dorseler,kaptanId*:Kaptan@kaptanlar,cariId*:Müşteri / Gönderici@cariler,cikisYer*:Yükleme Yeri,varisYer*:Teslim Yeri,yukBilgi:Yük,cikisTarih*:Çıkış~,tahminiVaris*:Tahmini Varış~,varisTarih:Teslim Tarihi~,varisKm:Varış KM#,cikisKm:Çıkış KM#,irsaliyeNo:İrsaliye No,irsaliyeDurum:İrsaliye Durumu=Bekliyor|Alındı|Müşteriye Teslim,faturaNo:Fatura No,navlunTutar:Navlun ₺#,hakedis:Kaptan Hakedişi ₺#,durum:Durum=Planlandı|Yolda|Teslim Edildi|İptal,faturaKesildi:Fatura kesildi?,demurajTutar:Demuraj ₺#,gumrukTutar:Gümrük ₺#,sinirTutar:Sınır Geçişi ₺#,notlar:Teslim / İrsaliye Notu'),
-  yukTalepleri: S('Yük Talepleri', 'cariId*:Müşteri / Gönderici@cariler,cikisYer*:Yükleme Yeri,varisYer*:Teslim Yeri,yukBilgi:Yük Cinsi,tonaj:Tonaj#,palet:Palet#,yuklemeTarih:Yükleme Tarihi~,teslimTarih:İstenen Teslim~,navlunTutar:Tahmini Navlun ₺#,aracId:Planlanan Çekici@araclar,durum:Durum=Yeni|Planlandı|Sefere Çevrildi|İptal,notlar:Not'),
-  kaptanlar: S('Kaptanlar', 'adSoyad*:Ad Soyad,telefon:Telefon,tcNo:TC Kimlik No,ehliyet:Ehliyet Sınıfı,ehliyetBitis:Ehliyet Bitiş!,srcBelge:SRC Türü,srcBitis:SRC Bitiş!,psikoteknikBitis:Psikoteknik Bitiş!,takografKartBitis:Takograf Kartı Bitiş!,pasaportBitis:Pasaport Bitiş!,vizeBitis:Vize Bitiş!,maas:Maaş ₺#'),
-  kaptanHareket: S('Avans / Hakediş / Ödeme', 'kaptanId*:Kaptan@kaptanlar,tur:Tür=Avans|Yolluk|Hakediş|Ödeme,tarih*:Tarih~,tutar*:Tutar ₺#,aciklama:Açıklama'),
-  cariler: S('Cari Kartları', 'unvan*:Ünvan,tur:Tür=Müşteri|Gönderici|Tedarikçi,vergiNo:Vergi No,telefon:Telefon,adres:Adres'),
-  cariHareket: S('Tahsilat / Ödeme Hareketleri', 'cariId*:Cari@cariler,tur:Tür=Tahsilat|Ödeme,tarih*:Tarih~,tutar*:Tutar ₺#,aciklama:Açıklama'),
-  servisler: S('Servis & Bakım', 'varlikId*:Çekici / Dorse@varlik,tur:Tür=Bakım|Onarım|Kaza / Hasar,tarih*:Tarih~,km:KM#,tutar:Tutar ₺#,sonrakiTarih:Sonraki Bakım~,aciklama:Açıklama'),
-  lastikler: S('Lastik Takibi', 'seriNo*:Seri No,marka:Marka,ebat:Ebat,varlikId:Takılı Araç@varlik,konum:Konum (dingil),durum:Durum=Takılı|Depoda|Hurda,takmaTarih:Takma Tarihi~,takmaKm:Takma KM#,disDerinligi:Diş Derinliği (mm)#,tutar:Tutar ₺#'),
-  giderler: S('Yakıt / Geçiş / Sefer Giderleri', 'tur:Tür=Yakıt|HGS / Köprü|Kantar|Harç|Yolluk|Diğer,tarih*:Tarih~,tutar:Tutar ₺#,litre:Litre#,birimFiyat:Litre Fiyatı ₺#,km:KM#,aracId:Çekici@araclar,seferId:Sefer@seferler,aciklama:Açıklama,kaynak:Kayıt Kaynağı=Elle|Filo Kartı|UTTS,fisNo:Fiş / İşlem No'),
-  hesaplar: S('Kasa / Banka Hesapları', 'ad*:Hesap Adı,tur:Tür=Kasa|Banka,iban:IBAN,acilis:Açılış Bakiyesi ₺#'),
-  kasaHareket: S('Kasa / Banka Hareketleri', 'hesapId*:Hesap@hesaplar,tur:Tür=Giriş|Çıkış,tarih*:Tarih~,tutar*:Net Ödenen ₺#,kdv:KDV ₺#,tevkifat:Tevkifat ₺#,cariId:Cari@cariler,aciklama:Açıklama'),
-  cekler: S('Çek / Senet Portföyü', 'no*:Belge No,tur:Tür=Çek|Senet,yon:Yön=Alınan|Verilen,cariId*:Cari@cariler,vade*:Vade~,tutar*:Tutar ₺#,durum:Durum=Portföyde|Tahsil Edildi|Ödendi|Cirolandı|Karşılıksız')
+  araclar: S('Çekiciler', 'plaka:Çekici Plaka,marka:Marka,model:Model,yil:Model Yılı,km:KM#,motorNo:Motor No,sasiNo:Şasi No,ruhsatNo:Ruhsat No,renk:Renk,dingilSayisi:Dingil Sayısı,sube:Şube / Garaj,dorseId:Bağlı Dorse@dorseler,durum:Durum=Aktif|Serviste,muayeneBitis:Muayene Bitiş!,sigortaBitis:Sigorta Bitiş!,k1Bitis:K1 / R2 Bitiş!,takografBitis:Takograf Bitiş!,egzozBitis:Egzoz Bitiş!,bakimTarih:Sonraki Bakım!,notlar:Not'),
+  dorseler: S('Dorseler', 'plaka:Dorse Plaka,tip:Tip=Tenteli|Frigo|Damper|Lowbed|Sal|Konteyner|Tanker,marka:Marka / Model,tonaj:Tonaj,durum:Durum=Aktif|Serviste,muayeneBitis:Muayene Bitiş!,sigortaBitis:Sigorta Bitiş!,bakimTarih:Sonraki Bakım!,notlar:Not'),
+  seferler: S('Seferler', 'aracId:Çekici@araclar,dorseId:Dorse@dorseler,kaptanId:Kaptan@kaptanlar,cariId:Müşteri / Gönderici@cariler,cikisYer:Yükleme Yeri,varisYer:Teslim Yeri,yukBilgi:Yük,cikisTarih:Çıkış~,tahminiVaris:Tahmini Varış~,varisTarih:Teslim Tarihi~,varisKm:Varış KM#,cikisKm:Çıkış KM#,irsaliyeNo:İrsaliye No,irsaliyeDurum:İrsaliye Durumu=Bekliyor|Alındı|Müşteriye Teslim,faturaNo:Fatura No,navlunTutar:Navlun ₺#,hakedis:Kaptan Hakedişi ₺#,durum:Durum=Planlandı|Yolda|Teslim Edildi|İptal,faturaKesildi:Fatura kesildi?,demurajTutar:Demuraj ₺#,gumrukTutar:Gümrük ₺#,sinirTutar:Sınır Geçişi ₺#,notlar:Teslim / İrsaliye Notu'),
+  yukTalepleri: S('Yük Talepleri', 'cariId:Müşteri / Gönderici@cariler,cikisYer:Yükleme Yeri,varisYer:Teslim Yeri,yukBilgi:Yük Cinsi,tonaj:Tonaj#,palet:Palet#,yuklemeTarih:Yükleme Tarihi~,teslimTarih:İstenen Teslim~,navlunTutar:Tahmini Navlun ₺#,aracId:Planlanan Çekici@araclar,durum:Durum=Yeni|Planlandı|Sefere Çevrildi|İptal,notlar:Not'),
+  kaptanlar: S('Kaptanlar', 'adSoyad:Ad Soyad,telefon:Telefon,banka:Banka Adı,ibanSahibi:IBAN Hesap Sahibi,ibanTL:IBAN (TL),ibanUSD:IBAN (Dolar),ibanEUR:IBAN (Euro),tcNo:TC Kimlik No,ehliyet:Ehliyet Sınıfı,ehliyetBitis:Ehliyet Bitiş!,srcBelge:SRC Türü,srcBitis:SRC Bitiş!,psikoteknikBitis:Psikoteknik Bitiş!,takografKartBitis:Takograf Kartı Bitiş!,pasaportBitis:Pasaport Bitiş!,vizeBitis:Vize Bitiş!,maas:Maaş ₺#'),
+  kaptanHareket: S('Avans / Hakediş / Ödeme', 'kaptanId:Kaptan@kaptanlar,tur:Tür=Avans|Yolluk|Hakediş|Ödeme,tarih:Tarih~,tutar:Tutar ₺#,aciklama:Açıklama'),
+  cariler: S('Cari Kartları', 'unvan:Ünvan,tur:Tür=Müşteri|Gönderici|Tedarikçi,vergiNo:Vergi No,telefon:Telefon,adres:Adres'),
+  cariHareket: S('Tahsilat / Ödeme Hareketleri', 'cariId:Cari@cariler,tur:Tür=Tahsilat|Ödeme,tarih:Tarih~,tutar:Tutar ₺#,aciklama:Açıklama'),
+  servisler: S('Servis & Bakım', 'varlikId:Çekici / Dorse@varlik,tur:Tür=Bakım|Onarım|Kaza / Hasar,tarih:Tarih~,km:KM#,tutar:Tutar ₺#,sonrakiTarih:Sonraki Bakım~,aciklama:Açıklama'),
+  lastikler: S('Lastik Takibi', 'seriNo:Seri No,marka:Marka,ebat:Ebat,varlikId:Takılı Araç@varlik,konum:Konum (dingil),durum:Durum=Takılı|Depoda|Hurda,takmaTarih:Takma Tarihi~,takmaKm:Takma KM#,disDerinligi:Diş Derinliği (mm)#,tutar:Tutar ₺#'),
+  giderler: S('Yakıt / Geçiş / Sefer Giderleri', 'tur:Tür=Yakıt|HGS / Köprü|Kantar|Harç|Yolluk|Diğer,tarih:Tarih~,tutar:Tutar ₺#,litre:Litre#,birimFiyat:Litre Fiyatı ₺#,km:KM#,aracId:Çekici@araclar,seferId:Sefer@seferler,aciklama:Açıklama,kaynak:Kayıt Kaynağı=Elle|Filo Kartı|UTTS,fisNo:Fiş / İşlem No'),
+  hesaplar: S('Kasa / Banka Hesapları', 'ad:Hesap Adı,tur:Tür=Kasa|Banka,iban:IBAN,acilis:Açılış Bakiyesi ₺#'),
+  kasaHareket: S('Kasa / Banka Hareketleri', 'hesapId:Hesap@hesaplar,tur:Tür=Giriş|Çıkış,tarih:Tarih~,tutar:Net Ödenen ₺#,kdv:KDV ₺#,tevkifat:Tevkifat ₺#,cariId:Cari@cariler,aciklama:Açıklama'),
+  cekler: S('Çek / Senet Portföyü', 'no:Belge No,tur:Tür=Çek|Senet,yon:Yön=Alınan|Verilen,cariId:Cari@cariler,vade:Vade~,tutar:Tutar ₺#,durum:Durum=Portföyde|Tahsil Edildi|Ödendi|Cirolandı|Karşılıksız')
 };
 
 /* ---------- Yardımcılar ---------- */
@@ -137,11 +137,13 @@ const memo = (k, f) => { if (!C.has(k)) C.set(k, f()); return C.get(k); };
 const group = (k, arr, f) => memo(k, () => arr().reduce((m, x) => { const key = f(x); if (!m.has(key)) m.set(key, []); m.get(key).push(x); return m; }, new Map()));
 const rel = (c, k, id) => group(c + '.' + k, () => DB[c], x => x[k]).get(id) || [];
 const get = (c, id) => rel(c, 'id', id)[0];
-const nm = r => r ? (r.plaka || r.adSoyad || r.unvan || r.seferNo || r.ad || '—') : '—';
+const nm = r => r ? (r.plaka || r.adSoyad || r.unvan || r.seferNo || r.ad || r.no || r.seriNo || r.telefon || r.marka || '(isimsiz)') : '—';
+const ibanOk = v => /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v) && (v.slice(0, 2) !== 'TR' || v.length === 26) && BigInt((v.slice(4) + v.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55)) % 97n === 1n;
+const ibans = k => [['TL', k?.ibanTL], ['USD', k?.ibanUSD], ['EUR', k?.ibanEUR]].filter(x => x[1]).map(([p, v]) => `${p}: ${esc(v)}`).join('<br>') || '—';
 const vehicle = id => get('araclar', id) || get('dorseler', id);
 const refName = (c, id) => esc(nm(c === 'varlik' ? vehicle(id) : get(c, id)));
 const options = c => c === 'varlik'
-  ? [...DB.araclar.map(a => [a.id, 'Çekici: ' + a.plaka]), ...DB.dorseler.map(d => [d.id, 'Dorse: ' + d.plaka])]
+  ? [...DB.araclar.map(a => [a.id, 'Çekici: ' + nm(a)]), ...DB.dorseler.map(d => [d.id, 'Dorse: ' + nm(d)])]
   : DB[c].map(r => [r.id, nm(r)]);
 const done = s => s.durum === 'Yolda' || s.durum === 'Teslim Edildi';
 const active = (k, id) => rel('seferler', k, id).find(s => s.durum === 'Yolda');
@@ -267,7 +269,13 @@ const syncYuk = y => { if (y) y.durum = DB.seferler.some(s => s.yukId === y.id &
 const raise = (id, km) => { const a = get('araclar', id); if (a && N(km) > N(a.km)) a.km = N(km); };
 function check(c, r, old) {
   if (SCH[c].f.some(f => f.y === '#' && N(r[f.k]) < 0)) return 'Sayısal alanlar negatif olamaz.';
-  if (r.plaka !== undefined) {
+  for (const k of Object.keys(r).filter(k => /^iban/.test(k) && r[k])) {
+    const v = r[k].replace(/\s/g, '').toUpperCase();
+    if (!ibanOk(v) && !confirm('IBAN hatalı görünüyor: ' + r[k] + '. Yine de kaydedilsin mi?')) return 'IBAN’ı kontrol edin.';
+    r[k] = v.replace(/(.{4})(?=.)/g, '$1 ');
+  }
+  if ('tarih' in r) r.tarih ||= today();
+  if (r.plaka) {
     r.plaka = r.plaka.toUpperCase();
     if (DB[c].some(x => x.id !== r.id && plate(x.plaka) === plate(r.plaka))) return 'Bu plaka zaten kayıtlı.';
   }
@@ -281,6 +289,7 @@ function check(c, r, old) {
   if (c === 'seferler') {
     const a = get('araclar', r.aracId);
     r.dorseId ||= a?.dorseId || '';
+    if (done(r)) r.cikisTarih ||= today();
     if (r.durum === 'Teslim Edildi') r.varisTarih ||= today(); else { r.varisTarih = ''; r.varisKm = 0; }
     if (r.durum === 'Yolda') r.cikisKm = N(r.cikisKm) || N(a?.km);
     if ((r.tahminiVaris && r.tahminiVaris < r.cikisTarih) || (r.varisTarih && r.varisTarih < r.cikisTarih)) return 'Varış tarihi çıkıştan önce olamaz.';
@@ -302,20 +311,16 @@ function check(c, r, old) {
   if (c === 'yukTalepleri') {
     if (rel('seferler', 'yukId', r.id).some(s => s.durum !== 'İptal')) r.durum = 'Sefere Çevrildi';
     else if (r.durum === 'Sefere Çevrildi' && old?.durum !== r.durum) return 'Bu durum yalnızca “Sefere dönüştür” ile verilir.';
-    if (r.durum === 'Planlandı' && (!r.aracId || !r.yuklemeTarih)) return 'Planlama için çekici ve yükleme tarihi seçin.';
     if (r.teslimTarih && r.yuklemeTarih && r.teslimTarih < r.yuklemeTarih) return 'Teslim tarihi yüklemeden önce olamaz.';
   }
   if (c === 'giderler') {
     if (r.tur === 'Yakıt' && !r.seferId && r.aracId) r.seferId = rel('seferler', 'aracId', r.aracId).find(s => done(s) && r.tarih >= s.cikisTarih && r.tarih <= (s.varisTarih || today()))?.id || '';
     const t = get('seferler', r.seferId); if (t) r.aracId = t.aracId;
     if (r.tur === 'Yakıt') r.tutar = N(r.tutar) || Math.round(N(r.litre) * N(r.birimFiyat) * 100) / 100;
-    if (!(N(r.tutar) > 0)) return 'Tutar girin (yakıtta litre ve fiyat da yeterli).';
     raise(r.aracId, r.km);
   }
-  if (['cariHareket', 'kaptanHareket'].includes(c) && !(N(r.tutar) > 0)) return 'Tutar sıfırdan büyük olmalı.';
   if (c === 'lastikler' && r.durum === 'Takılı') {
-    if (!r.varlikId) return 'Takılı lastik için araç seçin.';
-    if (r.konum && DB.lastikler.some(x => x.id !== r.id && x.durum === 'Takılı' && x.varlikId === r.varlikId && x.konum === r.konum)) return 'Bu konumda zaten takılı lastik var.';
+    if (r.varlikId && r.konum && DB.lastikler.some(x => x.id !== r.id && x.durum === 'Takılı' && x.varlikId === r.varlikId && x.konum === r.konum)) return 'Bu konumda zaten takılı lastik var.';
   }
   if (c === 'servisler') {
     const v = vehicle(r.varlikId);
@@ -344,7 +349,7 @@ function edit(c, id, preset = {}) {
 const LINKS = {
   araclar: 'seferler.aracId giderler.aracId servisler.varlikId lastikler.varlikId yukTalepleri.aracId',
   dorseler: 'seferler.dorseId servisler.varlikId lastikler.varlikId', kaptanlar: 'seferler.kaptanId kaptanHareket.kaptanId',
-  cariler: 'seferler.cariId yukTalepleri.cariId cariHareket.cariId', yukTalepleri: 'seferler.yukId'
+  cariler: 'seferler.cariId yukTalepleri.cariId cariHareket.cariId cekler.cariId kasaHareket.cariId', hesaplar: 'kasaHareket.hesapId', yukTalepleri: 'seferler.yukId'
 };
 function del(c, id) {
   if ((LINKS[c] || '').split(' ').filter(Boolean).some(p => { const [t, k] = p.split('.'); return DB[t].some(x => x[k] === id); }))
@@ -481,7 +486,7 @@ const PAGES = {
       ['Açık yük talebi', DB.yukTalepleri.filter(x => ['Yeni', 'Planlandı'].includes(x.durum)).length, 'yuk']])
       + card('Yoldaki seferler', list('yolda', ['Sefer', 'Çekici', 'Kaptan', 'Güzergah', 'Tahmini varış', 'Durum'], y,
         s => [esc(s.seferNo), refName('araclar', s.aracId), refName('kaptanlar', s.kaptanId), route(s), esc(s.tahminiVaris), badge(late(s) ? 'Gecikti' : 'Yolda')]))
-      + card('15 gün içinde vadesi gelen / geciken çek-senet', tbl(['Vade', 'Yön', 'Cari', 'Tutar'], DB.cekler.filter(c => ['Portföyde', 'Karşılıksız'].includes(c.durum) && c.vade <= new Date(Date.now() + 15 * 864e5).toISOString().slice(0, 10)).map(c => [esc(c.vade), esc(c.yon), refName('cariler', c.cariId), tl(c.tutar)])))
+      + card('15 gün içinde vadesi gelen / geciken çek-senet', tbl(['Vade', 'Yön', 'Cari', 'Tutar'], DB.cekler.filter(c => ['Portföyde', 'Karşılıksız'].includes(c.durum) && c.vade && c.vade <= new Date(Date.now() + 15 * 864e5).toISOString().slice(0, 10)).map(c => [esc(c.vade), esc(c.yon), refName('cariler', c.cariId), tl(c.tutar)])))
       + card('Yakıt sapması (araç ortalamasının %10 üstü)', tbl(['Sefer', 'Çekici', 'lt/100km'], sapan().map(s => [esc(s.seferNo), refName('araclar', s.aracId), (tripCalc(s).lt / tripCalc(s).km * 100).toFixed(1)])))
       + docCard(30);
   },
@@ -557,7 +562,7 @@ const PAGES = {
   },
   kaptan() {
     if (detail) return history('kaptan');
-    return grid('kaptanlar', ['adSoyad', 'telefon', 'ehliyet', ['Belge uyarıları (30 gün)', k => warnB('kaptanlar', k)], ['Sefer', k => rel('seferler', 'kaptanId', k.id).length],
+    return grid('kaptanlar', ['adSoyad', 'telefon', 'ehliyet', 'banka', ['IBAN', ibans], ['Belge uyarıları (30 gün)', k => warnB('kaptanlar', k)], ['Sefer', k => rel('seferler', 'kaptanId', k.id).length],
       ['Hakediş', k => tl(kapBal(k.id)[0])], ['Avans + ödeme', k => tl(kapBal(k.id)[1])], ['Bakiye', k => `<b>${tl(kapBal(k.id)[2])}</b>`]],
       { view: k => btn(`hist:${k.id}`, 'Geçmiş', 'outline-dark'), filters: { hepsi: ['Tümü', () => true], uyari: ['Belgesi uyarılı', k => warns('kaptanlar', k).length > 0] } })
       + grid('kaptanHareket', ['kaptanId', 'tur', 'tarih', 'tutar', 'aciklama'], { acts: x => btn(`makbuz:${x.id}`, 'Makbuz', 'outline-secondary') });
@@ -684,7 +689,7 @@ function go(p) {
 const A = { // görüntüleme işlemleri
   go: (el, p) => go(p),
   emir: (el, id) => { const s = get('seferler', id); yazdir('Sefer Emri ' + esc(s.seferNo), tbl(['Alan', 'Bilgi'], [['Çekici / Dorse', refName('araclar', s.aracId) + ' / ' + refName('dorseler', s.dorseId)], ['Kaptan', refName('kaptanlar', s.kaptanId)], ['Müşteri', refName('cariler', s.cariId)], ['Güzergah', route(s)], ['Yük', esc(s.yukBilgi)], ['Çıkış / Tahmini varış', esc(s.cikisTarih + ' / ' + s.tahminiVaris)]])); },
-  makbuz: (el, id) => { const x = get('kaptanHareket', id); yazdir('Kaptan ' + esc(x.tur) + ' Makbuzu', `<p>${refName('kaptanlar', x.kaptanId)}: <b>${tl(x.tutar)}</b></p><p>${esc(x.tarih)} ${esc(x.aciklama)}</p>`); },
+  makbuz: (el, id) => { const x = get('kaptanHareket', id); yazdir('Kaptan ' + esc(x.tur) + ' Makbuzu', `<p>${refName('kaptanlar', x.kaptanId)}: <b>${tl(x.tutar)}</b></p><p>${esc(x.tarih)} ${esc(x.aciklama)}</p><p>${ibans(get('kaptanlar', x.kaptanId))}</p>`); },
   mutabakat: (el, id) => yazdir('Cari Mutabakat Ekstresi: ' + refName('cariler', id), tbl(['Tarih', 'Tür', 'Açıklama', 'Borç', 'Tahsilat', 'Bakiye'], statement(false, id).reverse().map(x => [esc(x.d), esc(x.t), esc(x.a), tl(x.art), tl(x.eks), tl(x.b)])) + `<p><b>Güncel bakiye: ${tl(cariBal(id)[3])}</b></p>`),
   sifrem: () => modal('Şifremi değiştir', ['eski:Mevcut şifre', 'yeni:Yeni şifre (en az 6)'].map(a => { const [n, l] = a.split(':'); return `<label class="col-md-6 small">${l}<input type="password" class="form-control" name="${n}" required minlength="6"></label>`; }).join(''), async fd => {
     await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, fd.get('eski')));
