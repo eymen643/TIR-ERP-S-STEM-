@@ -1,1357 +1,72 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TIR & Lojistik Filo Yönetim Paneli</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <style>
-        :root {
-            --sidebar-width: 280px;
-            --primary-dark: #1e293b;
-            --secondary-dark: #0f172a;
-            --accent-blue: #2563eb;
-            --text-muted: #94a3b8;
-        }
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: #f1f5f9;
-            overflow-x: hidden;
-        }
-        #sidebar {
-            width: var(--sidebar-width);
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: var(--secondary-dark);
-            color: #fff;
-            overflow-y: auto;
-            z-index: 1040;
-            transition: transform 0.25s ease;
-        }
-        #sidebar::-webkit-scrollbar { width: 6px; }
-        #sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-        .sidebar-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            z-index: 1035;
-        }
-        .sidebar-backdrop.show { display: block; }
-        .brand-box {
-            padding: 16px 20px;
-            background: var(--primary-dark);
-            font-weight: 700;
-            font-size: 1.02rem;
-            border-bottom: 1px solid #334155;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-        .menu-search {
-            padding: 10px 15px;
-            background: var(--secondary-dark);
-            border-bottom: 1px solid #1e293b;
-        }
-        .menu-search input {
-            background: #1e293b;
-            border: 1px solid #334155;
-            color: #fff;
-            font-size: 0.85rem;
-        }
-        .menu-search input::placeholder { color: #64748b; }
-        .menu-search input:focus { background: #1e293b; color: #fff; box-shadow: none; border-color: var(--accent-blue); }
-        .nav-category { border-bottom: 1px solid #1e293b; }
-        .nav-category-btn {
-            width: 100%;
-            background: transparent;
-            border: none;
-            color: #e2e8f0;
-            padding: 10px 18px;
-            text-align: left;
-            font-size: 0.88rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .nav-category-btn:hover { background: #1e293b; color: #fff; }
-        .nav-category-btn i.cat-icon { width: 22px; color: #38bdf8; }
-        .submenu { display: none; background: #0b1120; padding: 5px 0; }
-        .submenu.open { display: block; }
-        .submenu-item {
-            display: block;
-            padding: 7px 18px 7px 42px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.82rem;
-            cursor: pointer;
-            transition: 0.15s;
-            border-left: 3px solid transparent;
-        }
-        .submenu-item:hover, .submenu-item.active {
-            color: #fff;
-            background: #1e293b;
-            border-left-color: var(--accent-blue);
-        }
-        .submenu-divider { height: 1px; background: #1e293b; margin: 4px 20px 4px 42px; }
-        #main-content {
-            margin-left: var(--sidebar-width);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: margin-left 0.25s ease;
-        }
-        .topbar {
-            background: #fff;
-            padding: 12px 20px;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            position: sticky;
-            top: 0;
-            z-index: 900;
-        }
-        .content-body { padding: 18px; flex: 1; }
-        .stat-card {
-            background: #fff;
-            border-radius: 10px;
-            padding: 16px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            transition: transform 0.15s;
-            height: 100%;
-        }
-        .stat-card.clickable { cursor: pointer; }
-        .stat-card.clickable:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
-        .card-panel {
-            background: #fff;
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            padding: 18px;
-        }
-        .table th {
-            background-color: #f8fafc;
-            font-size: 0.76rem;
-            text-transform: uppercase;
-            color: #475569;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-        .table td { font-size: 0.85rem; vertical-align: middle; }
-        @media (max-width: 991.98px) {
-            #sidebar { transform: translateX(-100%); }
-            #sidebar.open { transform: translateX(0); }
-            #main-content { margin-left: 0; }
-            .content-body { padding: 12px; }
-            .card-panel { padding: 14px; }
-        }
-        .gantt-wrapper {
-            overflow-x: auto;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #fff;
-        }
-        .gantt-table {
-            border-collapse: collapse;
-            width: 100%;
-            min-width: 1050px;
-        }
-        .gantt-table th, .gantt-table td {
-            border: 1px solid #e2e8f0;
-            text-align: center;
-            padding: 0;
-            height: 44px;
-            font-size: 0.76rem;
-        }
-        .gantt-car-col {
-            width: 230px;
-            min-width: 230px;
-            text-align: left !important;
-            padding: 6px 10px !important;
-            background: #f8fafc;
-            position: sticky;
-            left: 0;
-            z-index: 2;
-            font-weight: 600;
-        }
-        .gantt-day-cell { width: 30px; min-width: 30px; position: relative; }
-        .gantt-bar-rent {
-            background: #2563eb;
-            color: #fff;
-            height: 26px;
-            line-height: 26px;
-            margin: 8px 0;
-            font-size: 0.7rem;
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            padding: 0 4px;
-            border-radius: 3px;
-        }
-        .gantt-bar-late { background: #dc2626 !important; color: #fff !important; }
-        .gantt-bar-closed { background: #64748b !important; color: #fff !important; }
-        .gantt-today-col { background-color: #fef9c3 !important; }
-        .blink-badge { animation: blinker 1.5s linear infinite; }
-        @keyframes blinker { 50% { opacity: 0.4; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIR & Lojistik Filo Yönetimi</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<style>
+body{background:#f1f5f9}
+#nav{--bs-offcanvas-width:280px}
+#nav .nav-link{color:#cbd5e1}
+#nav .nav-link.active,#nav .nav-link:hover{color:#fff;background:#1e40af}
+@media(min-width:992px){#nav{position:fixed;top:0;bottom:0;left:0;width:280px}main{margin-left:280px}}
+.table{font-size:.85rem}.table th{white-space:nowrap}
+#giris{position:fixed;inset:0;background:#0f172a;z-index:1030;display:flex;align-items:center;justify-content:center}
+.gantt td,.gantt th{min-width:26px;padding:2px;text-align:center}
+.gantt td:first-child{position:sticky;left:0;background:#fff;white-space:nowrap}
+</style>
 </head>
 <body>
+<div id="giris">
+  <form id="gf" class="bg-white rounded p-4" style="width:min(340px,92vw)">
+    <h5 class="fw-bold">TIR ERP Giriş</h5>
+    <input name="k" class="form-control mb-2" placeholder="Kullanıcı adı" autocomplete="username" autocapitalize="none" required>
+    <div class="input-group mb-2">
+      <input name="s" type="password" class="form-control" placeholder="Şifre" autocomplete="current-password" required>
+      <button type="button" class="btn btn-outline-secondary" data-a="eye" title="Şifre göster / gizle"><i class="fa-solid fa-eye"></i></button>
+    </div>
+    <button class="btn btn-primary w-100">Giriş Yap</button>
+    <div id="gh" class="text-danger small mt-2"></div>
+  </form>
+</div>
 
-<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
-
-<!-- SOL MENÜ -->
-<nav id="sidebar">
-    <div class="brand-box">
-        <span style="cursor:pointer;" onclick="loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli'); toggleMobileSidebar(false);">
-            <i class="fa-solid fa-truck-front text-primary me-2"></i>TIR LOJİSTİK ERP
-        </span>
-        <button class="btn btn-sm btn-outline-light d-lg-none py-0 px-2" onclick="toggleMobileSidebar(false)"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="px-3 py-2 bg-dark border-bottom border-secondary d-flex justify-content-between align-items-center">
-        <div class="small">
-            <div class="text-white fw-bold">Operasyon Paneli</div>
-            <span class="badge bg-info text-dark" id="fbSyncBadge" style="font-size:0.7rem;">Firestore Bağlanıyor...</span>
-        </div>
-    </div>
-    <div class="menu-search">
-        <input type="text" id="menuSearchInput" class="form-control form-control-sm" placeholder="Menüde hızlı ara..." onkeyup="filterMenu()">
-    </div>
-    <div class="p-2">
-        <a class="submenu-item active rounded ps-3" onclick="loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli', 'Ana Sayfa', this)">
-            <i class="fa-solid fa-gauge-high me-2 text-info"></i> Ana Sayfa / Operasyon Paneli
-        </a>
-        <a class="submenu-item rounded ps-3" onclick="loadPage('arac_calisma_takvimi', 'Çekici & Sefer Takvimi', 'Çekici & Dorse', this)">
-            <i class="fa-solid fa-calendar-week me-2 text-warning"></i> Çekici & Sefer Takvimi
-        </a>
-        <a class="submenu-item rounded ps-3" onclick="openAI()">
-            <i class="fa-solid fa-robot me-2" style="color:#a78bfa"></i> Filo Özeti
-        </a>
-        <a class="submenu-item rounded ps-3" onclick="loadPage('finans_ozeti', 'Gelir / Gider & Navlun Analizi', 'Muhasebe', this)">
-            <i class="fa-solid fa-chart-line me-2 text-success"></i> Gelir / Gider Analizi
-        </a>
-    </div>
-    <div id="sidebar-menu-container"></div>
+<nav class="offcanvas-lg offcanvas-start" id="nav" tabindex="-1">
+  <div class="h-100 w-100 overflow-auto p-2" style="background:#0f172a">
+    <div class="text-white fw-bold p-2"><i class="fa-solid fa-truck-front me-2"></i>TIR LOJİSTİK ERP</div>
+    <div id="menu" class="nav flex-column"></div>
+  </div>
 </nav>
 
-<!-- SAĞ ANA İÇERİK -->
-<div id="main-content">
-    <div class="topbar">
-        <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-sm btn-outline-dark d-lg-none" onclick="toggleMobileSidebar()" title="Menü">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-            <div>
-                <h5 class="mb-0 fw-bold text-dark" id="page-title">Ana Sayfa / Operasyon Paneli</h5>
-                <small class="text-muted" id="page-breadcrumb">Ana Sayfa / Genel Durum</small>
-            </div>
-        </div>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
-            <button class="btn btn-sm btn-dark fw-semibold" onclick="loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli')"><i class="fa-solid fa-house me-1"></i> Ana Sayfa</button>
-            <button class="btn btn-sm btn-outline-dark" onclick="loadPage('arac_calisma_takvimi', 'Çekici & Sefer Takvimi', 'Çekici & Dorse')"><i class="fa-solid fa-calendar-week me-1"></i> Takvim</button>
-            <button class="btn btn-sm btn-primary" onclick="loadPage('yeni_sefer', 'Yeni Sefer Aç', 'Seferler')"><i class="fa-solid fa-route me-1"></i> Yeni Sefer</button>
-            <button class="btn btn-sm btn-success" onclick="loadPage('yeni_yuk_talebi', 'Yeni Yük Talebi Gir', 'Yük Planlama')"><i class="fa-solid fa-boxes-stacked me-1"></i> Yeni Yük</button>
-            <button class="btn btn-sm btn-outline-primary" onclick="loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse')"><i class="fa-solid fa-truck me-1"></i> Tır Listesi</button>
-            <button class="btn btn-sm btn-outline-info" onclick="loadPage('detayli_tir_listesi', 'Detaylı Tır Listesi', 'Çekici & Dorse')"><i class="fa-solid fa-list-check me-1"></i> Detaylı Liste</button>
-            <button class="btn btn-sm btn-outline-success" onclick="loadPage('finans_ozeti', 'Gelir / Gider & Navlun Analizi', 'Muhasebe')"><i class="fa-solid fa-chart-line me-1"></i> Analiz</button>
-            <button class="btn btn-sm btn-outline-secondary" onclick="exportBackup()" title="Verileri Yedekle"><i class="fa-solid fa-download"></i></button>
-            <button class="btn btn-sm btn-outline-secondary" onclick="importBackup()" title="Yedekten Geri Yükle"><i class="fa-solid fa-upload"></i></button>
-            <button class="btn btn-sm btn-outline-danger" onclick="resetSystem()" title="Tüm Verileri Sıfırla"><i class="fa-solid fa-trash"></i></button>
-        </div>
-    </div>
+<main>
+  <header class="bg-white border-bottom p-2 px-3 d-flex gap-2 align-items-center sticky-top">
+    <button class="btn btn-outline-dark btn-sm d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#nav" title="Menü"><i class="fa-solid fa-bars"></i></button>
+    <h5 id="pt" class="mb-0 me-auto"></h5>
+    <span id="sync" class="badge bg-secondary"></span>
+    <span id="tools" class="text-nowrap"></span>
+  </header>
+  <div id="ws" class="p-2 p-md-3"></div>
+</main>
 
-    <div class="content-body" id="app-workspace"></div>
+<div class="modal fade" id="md" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <form class="modal-content" id="mf">
+      <div class="modal-header"><h6 class="modal-title fw-bold" id="mt"></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><div class="row g-2" id="mb"></div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Vazgeç</button><button class="btn btn-primary btn-sm">Kaydet</button></div>
+    </form>
+  </div>
 </div>
-
-<!-- SEFERİ KAPAT & TIRI BOŞA AL MODALI -->
-<div class="modal fade" id="closeSeferModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-dark text-white">
-                <h6 class="modal-title fw-bold"><i class="fa-solid fa-flag-checkered me-2"></i>Seferi Kapat & Çekici/Dorseyi Boşa Al</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <form onsubmit="confirmCloseSefer(event)">
-                <div class="modal-body">
-                    <input type="hidden" id="closeSeferId">
-                    <div class="alert alert-info py-2 small" id="closeSeferInfo"></div>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Varış / Teslim Tarihi *</label>
-                            <input type="date" id="closeVarisTarih" class="form-control" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Varış KM *</label>
-                            <input type="number" id="closeVarisKm" class="form-control" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Kaptan Yolluk / Harcırah (₺)</label>
-                            <input type="number" id="closeYolluk" class="form-control" value="0">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Mazot / HGS / Kantar Gideri (₺)</label>
-                            <input type="number" id="closeSeferGider" class="form-control" value="0">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-bold">Teslim / İrsaliye Notu</label>
-                            <input type="text" id="closeNot" class="form-control" placeholder="İrsaliye no, kantar farkı, teslim notu...">
-                            <div class="form-check mt-2">
-                                <input class="form-check-input" type="checkbox" id="closeFatura">
-                                <label class="form-check-label small fw-bold text-success" for="closeFatura">E-Fatura / Navlun Faturası kesildi</label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Vazgeç</button>
-                    <button type="submit" class="btn btn-success btn-sm fw-bold"><i class="fa-solid fa-check me-1"></i> Seferi Kapat & Boşa Al</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Bildirim Toast -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 10000;">
-    <div id="liveToast" class="toast align-items-center text-bg-success border-0" role="alert">
-        <div class="d-flex">
-            <div class="toast-body" id="toastMessage">İşlem başarılı!</div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-        </div>
-    </div>
-</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:3000"><div id="ts" class="toast border-0"><div class="toast-body" id="tm"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-const DB_KEY = 'tir_lojistik_erp_db_v2';
-let pendingYukForSefer = null;
-
-const nowDate = new Date();
-let calendarYear = nowDate.getFullYear();
-let calendarMonth = nowDate.getMonth();
-
-function getTodayStr() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function addDaysStr(days) {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function esc(str) {
-    return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function toggleMobileSidebar(forceState) {
-    const sb = document.getElementById('sidebar');
-    const bd = document.getElementById('sidebarBackdrop');
-    const open = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
-    sb.classList.toggle('open', open);
-    bd.classList.toggle('show', open);
-}
-
-function showToast(msg, type = 'success') {
-    const toastEl = document.getElementById('liveToast');
-    toastEl.className = `toast align-items-center text-bg-${type} border-0`;
-    document.getElementById('toastMessage').innerText = msg;
-    new bootstrap.Toast(toastEl).show();
-}
-
-function createDefaultDB() {
-    return {
-        araclar: [],
-        seferler: [],
-        yukTalepleri: [],
-        cariler: [],
-        kaptanlar: [],
-        digerIslemler: []
-    };
-}
-
-function getDB() {
-    const raw = localStorage.getItem(DB_KEY);
-    if (!raw) {
-        const fresh = createDefaultDB();
-        saveDB(fresh);
-        return JSON.parse(JSON.stringify(fresh));
-    }
-    try {
-        const d = JSON.parse(raw);
-        const def = createDefaultDB();
-        Object.keys(def).forEach(k => {
-            if (!Array.isArray(d[k])) d[k] = [];
-        });
-        return d;
-    } catch {
-        localStorage.setItem(DB_KEY + "_bozuk_" + Date.now(), raw);
-        const fresh = createDefaultDB();
-        saveDB(fresh);
-        return fresh;
-    }
-}
-
-function saveDB(db) {
-    localStorage.setItem(DB_KEY, JSON.stringify(db));
-    if (typeof window.__syncFirestoreDB === 'function') {
-        window.__syncFirestoreDB(db);
-    }
-}
-
-function formatTirLabel(a) {
-    return `${a.marka} ${a.model} (${a.dorseTipi || 'Tenteli'} • ${a.tonaj || '40T'})`;
-}
-
-const menuTree = [
-    {
-        title: "Çekici & Dorse Filosu", icon: "fa-truck-front",
-        items: [
-            { id: "yeni_tir", label: "Yeni Çekici / Dorse Ekle" },
-            { id: "tum_tirlar", label: "Tüm Çekici & Dorseler (Temel)" },
-            { id: "detayli_tir_listesi", label: "Detaylı Tır Listesi (Motor/Şasi)" },
-            { divider: true },
-            { id: "bos_tirlar", label: "Boş / Yük Bekleyen Tırlar" },
-            { id: "yoldaki_tirlar", label: "Seferdeki / Yoldaki Tırlar" },
-            { id: "sanayideki_tirlar", label: "Serviste / Sanayideki Tırlar" },
-            { divider: true },
-            { id: "belge_takibi", label: "K1 / Muayene / Sigorta Takibi" },
-            { id: "arac_calisma_takvimi", label: "Çekici & Sefer Takvimi" }
-        ]
-    },
-    {
-        title: "Sefer & Yük Operasyonu", icon: "fa-route",
-        items: [
-            { id: "yeni_sefer", label: "Yeni Sefer Aç (Navlun Girişi)" },
-            { id: "tum_seferler", label: "Tüm Seferler" },
-            { id: "acik_seferler", label: "Açık / Devam Eden Seferler" },
-            { id: "kapali_seferler", label: "Tamamlanan Seferler" },
-            { id: "geciken_seferler", label: "Varışı Geciken Seferler" },
-            { id: "faturasi_kesilmeyen_seferler", label: "Faturası Kesilmeyen Seferler" }
-        ]
-    },
-    {
-        title: "Yük Talepleri & Planlama", icon: "fa-boxes-stacked",
-        items: [
-            { id: "yeni_yuk_talebi", label: "Yeni Yük Talebi Gir" },
-            { id: "acik_yuk_talepleri", label: "Açık Yük Talepleri" },
-            { id: "tum_yuk_talepleri", label: "Tüm Yük Talepleri" }
-        ]
-    },
-    {
-        title: "Kaptanlar (Sürücüler)", icon: "fa-id-card",
-        items: [
-            { id: "yeni_kaptan", label: "Yeni Kaptan Ekle" },
-            { id: "kaptan_listesi", label: "Kaptan Listesi" }
-        ]
-    },
-    {
-        title: "Cariler (Müşteri / Gönderici)", icon: "fa-building",
-        items: [
-            { id: "yeni_cari", label: "Yeni Firma / Müşteri Cari" },
-            { id: "cari_listesi", label: "Cari Listesi" }
-        ]
-    },
-    {
-        title: "Servis, Lastik & Giderler", icon: "fa-wrench",
-        items: [
-            { id: "servis_bakim", label: "Servis & Bakım Kayıtları" },
-            { id: "lastik_islemleri", label: "Lastik Sök / Tak & Depo" },
-            { id: "mazot_hgs_gider", label: "Mazot / HGS / Kantar / Harç Gideri" },
-            { id: "hasar_kayitlari", label: "Hasar & Kaza Kayıtları" },
-            { id: "finans_ozeti", label: "Gelir / Gider & Navlun Analizi" }
-        ]
-    }
-];
-
-function renderSidebar() {
-    const container = document.getElementById('sidebar-menu-container');
-    container.innerHTML = menuTree.map((cat, idx) => `
-        <div class="nav-category">
-            <button class="nav-category-btn" onclick="toggleSubmenu('tsub-${idx}')">
-                <span><i class="fa-solid ${cat.icon} cat-icon"></i> ${cat.title}</span>
-                <i class="fa-solid fa-chevron-down small text-muted"></i>
-            </button>
-            <div class="submenu" id="tsub-${idx}">
-                ${cat.items.map(item => item.divider
-                    ? `<div class="submenu-divider"></div>`
-                    : `<a class="submenu-item" onclick="loadPage('${item.id}', '${item.label}', '${cat.title}', this)">${item.label}</a>`
-                ).join('')}
-            </div>
-        </div>
-    `).join('');
-}
-
-function toggleSubmenu(id) { document.getElementById(id).classList.toggle('open'); }
-
-function filterMenu() {
-    const q = document.getElementById('menuSearchInput').value.toLowerCase();
-    document.querySelectorAll('.nav-category').forEach(cat => {
-        let hasMatch = false;
-        const sub = cat.querySelector('.submenu');
-        cat.querySelectorAll('.submenu-item').forEach(item => {
-            const ok = item.innerText.toLowerCase().includes(q);
-            item.style.display = (!q || ok) ? 'block' : 'none';
-            if (ok) hasMatch = true;
-        });
-        cat.style.display = (hasMatch || !q) ? 'block' : 'none';
-        if (q && hasMatch) sub.classList.add('open');
-        if (!q) sub.classList.remove('open');
-    });
-}
-
-function renderBackHomeBar(extraHtml = '') {
-    return `
-    <div class="d-flex justify-content-between align-items-center mb-3 bg-white p-2 px-3 rounded border shadow-sm flex-wrap gap-2">
-        <button type="button" class="btn btn-sm btn-outline-dark fw-bold" onclick="loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli')">
-            <i class="fa-solid fa-arrow-left me-1"></i> Ana Sayfaya Dön
-        </button>
-        <div class="d-flex gap-2 align-items-center flex-wrap">${extraHtml}</div>
-    </div>`;
-}
-
-function isSeferOverdue(s) {
-    return s && s.durum === 'Açık' && s.tahminiVaris && s.tahminiVaris < getTodayStr();
-}
-
-function changeCalendarMonth(delta) {
-    calendarMonth += delta;
-    if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
-    if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
-    loadPage('arac_calisma_takvimi', 'Çekici & Sefer Takvimi', 'Çekici & Dorse');
-}
-
-function loadPage(pageId, title, category = 'Ana Sayfa', el = null) {
-    document.getElementById('page-title').innerText = title;
-    document.getElementById('page-breadcrumb').innerText = `${category} / ${title}`;
-    toggleMobileSidebar(false);
-    if (el) {
-        document.querySelectorAll('.submenu-item').forEach(i => i.classList.remove('active'));
-        el.classList.add('active');
-    }
-
-    const ws = document.getElementById('app-workspace');
-    const db = getDB();
-    const today = getTodayStr();
-
-    if (pageId === 'dashboard') {
-        const bos = db.araclar.filter(a => a.durum === 'Boş').length;
-        const yolda = db.seferler.filter(s => s.durum === 'Açık');
-        const sanayi = db.araclar.filter(a => a.durum === 'Serviste').length;
-        const geciken = yolda.filter(s => isSeferOverdue(s));
-        const acikYuk = db.yukTalepleri.filter(y => y.durum === 'Açık');
-        const toplamNavlun = db.seferler.reduce((t, s) => t + Number(s.navlunTutar || 0), 0);
-
-        ws.innerHTML = `
-        <div class="row g-2 mb-4">
-            <div class="col-6 col-md">
-                <div class="stat-card clickable border-start border-4 border-success" onclick="loadPage('bos_tirlar', 'Boş / Yük Bekleyen Tırlar', 'Çekici & Dorse')">
-                    <div class="text-muted small fw-bold">BOŞ TIRLAR</div>
-                    <div class="fs-3 fw-bold mt-1 text-success">${bos}</div>
-                    <div class="small text-muted mt-1">Toplam: ${db.araclar.length} tır →</div>
-                </div>
-            </div>
-            <div class="col-6 col-md">
-                <div class="stat-card clickable border-start border-4 border-warning" onclick="loadPage('acik_seferler', 'Açık / Devam Eden Seferler', 'Sefer & Yük Operasyonu')">
-                    <div class="text-muted small fw-bold">YOLDAKİ SEFERLER</div>
-                    <div class="fs-3 fw-bold mt-1 text-warning">${yolda.length}</div>
-                    <div class="small text-primary mt-1 fw-semibold">Seferleri gör →</div>
-                </div>
-            </div>
-            <div class="col-6 col-md">
-                <div class="stat-card clickable border-start border-4 border-secondary" onclick="loadPage('sanayideki_tirlar', 'Serviste / Sanayideki Tırlar', 'Çekici & Dorse')">
-                    <div class="text-muted small fw-bold">SERVİSTE / SANAYİDE</div>
-                    <div class="fs-3 fw-bold mt-1 text-secondary">${sanayi}</div>
-                    <div class="small text-muted mt-1">Bakım / onarım →</div>
-                </div>
-            </div>
-            <div class="col-6 col-md">
-                <div class="stat-card clickable border-start border-4 border-danger" onclick="loadPage('geciken_seferler', 'Varışı Geciken Seferler', 'Sefer & Yük Operasyonu')">
-                    <div class="text-muted small fw-bold">GECİKEN SEFER</div>
-                    <div class="fs-3 fw-bold mt-1 text-danger">${geciken.length}</div>
-                    <div class="small text-danger mt-1">${geciken.length ? 'Varış gecikti!' : 'Geciken yok'}</div>
-                </div>
-            </div>
-            <div class="col-6 col-md">
-                <div class="stat-card clickable border-start border-4 border-info" onclick="loadPage('acik_yuk_talepleri', 'Açık Yük Talepleri', 'Yük Talepleri & Planlama')">
-                    <div class="text-muted small fw-bold">AÇIK YÜK TALEBİ</div>
-                    <div class="fs-3 fw-bold mt-1 text-info">${acikYuk.length}</div>
-                    <div class="small text-muted mt-1">Navlun: ${toplamNavlun.toLocaleString('tr-TR')} ₺</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card-panel">
-            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2 flex-wrap gap-2">
-                <h6 class="fw-bold mb-0"><i class="fa-solid fa-route text-primary me-2"></i>Açık / Yoldaki Seferler</h6>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-outline-primary" onclick="loadPage('yeni_tir', 'Yeni Çekici / Dorse Ekle', 'Çekici & Dorse Filosu')">+ Tır Ekle</button>
-                    <button class="btn btn-sm btn-primary" onclick="loadPage('yeni_sefer', 'Yeni Sefer Aç', 'Sefer & Yük Operasyonu')">+ Yeni Sefer Aç</button>
-                </div>
-            </div>
-            ${renderSeferTable(yolda)}
-        </div>`;
-        return;
-    }
-
-    if (pageId === 'yeni_tir') {
-        ws.innerHTML = renderBackHomeBar(`
-            <button class="btn btn-sm btn-outline-primary" onclick="loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse Filosu')">Tır Listesi</button>
-            <button class="btn btn-sm btn-outline-info" onclick="loadPage('detayli_tir_listesi', 'Detaylı Tır Listesi', 'Çekici & Dorse Filosu')">Detaylı Liste</button>
-        `) + `
-        <div class="card-panel">
-            <h6 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fa-solid fa-truck-front me-2"></i>Yeni Çekici & Dorse Kaydı (Tüm Detaylar)</h6>
-            <form onsubmit="saveTir(event)">
-                <div class="row g-3">
-                    <div class="col-12"><span class="badge bg-dark">1. Temel Kimlik & Teknik Bilgiler</span></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Çekici Plaka *</label><input type="text" name="plaka" class="form-control text-uppercase" placeholder="38 TR 405" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Marka *</label><input type="text" name="marka" class="form-control" placeholder="Mercedes-Benz" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Model *</label><input type="text" name="model" class="form-control" placeholder="Actros 1851 LS" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Model Yılı *</label><input type="number" name="yil" class="form-control" value="2024" required></div>
-
-                    <div class="col-md-4"><label class="form-label small fw-bold">Motor No *</label><input type="text" name="motorNo" class="form-control text-uppercase" placeholder="Örn: OM471LA123456" required></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">Şasi No (VIN) *</label><input type="text" name="sasiNo" class="form-control text-uppercase" placeholder="Örn: W1T96340310123456" required></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">Ruhsat Seri / No</label><input type="text" name="ruhsatNo" class="form-control text-uppercase" placeholder="Örn: AB 123456"></div>
-
-                    <div class="col-md-3"><label class="form-label small fw-bold">Güncel KM *</label><input type="number" name="km" class="form-control" value="0" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Renk</label><input type="text" name="renk" class="form-control" placeholder="Beyaz"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Dingil Sayısı</label><select name="dingilSayisi" class="form-select"><option>2 Dingil (4x2)</option><option>3 Dingil (6x2 / 6x4)</option><option>4 Dingil (8x4)</option></select></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Şube / Garaj</label><input type="text" name="sube" class="form-control" value="Merkez"></div>
-
-                    <div class="col-12 mt-2"><span class="badge bg-secondary">2. Dorse (Treyler) Bilgileri</span></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Dorse Plaka</label><input type="text" name="dorsePlaka" class="form-control text-uppercase" placeholder="38 DR 805"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Dorse Tipi *</label><select name="dorseTipi" class="form-select"><option>Tenteli</option><option>Frigo (Soğutmalı)</option><option>Damperli</option><option>Lowbed</option><option>Konteyner</option><option>Tanker</option><option>Açık Kasa</option></select></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Dorse Marka / Model</label><input type="text" name="dorseMarka" class="form-control" placeholder="Örn: Tirsan / Krone"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Azami Tonaj</label><input type="text" name="tonaj" class="form-control" value="40 Ton"></div>
-
-                    <div class="col-12 mt-2"><span class="badge bg-primary">3. Resmi Belgeler & Tarihler</span></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">K1 / R2 Belge Bitiş</label><input type="date" name="k1Bitis" class="form-control" value="${addDaysStr(365)}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Muayene Bitiş</label><input type="date" name="muayeneBitis" class="form-control" value="${addDaysStr(365)}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Sigorta / Kasko Bitiş</label><input type="date" name="sigortaBitis" class="form-control" value="${addDaysStr(365)}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Takograf Kalibrasyon Bitiş</label><input type="date" name="takografBitis" class="form-control" value="${addDaysStr(365)}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Egzoz Emisyon Bitiş</label><input type="date" name="egzozBitis" class="form-control" value="${addDaysStr(365)}"></div>
-                    <div class="col-md-9"><label class="form-label small fw-bold">Özel Notlar</label><input type="text" name="notlar" class="form-control" placeholder="Ekipman, zincir, yangın tüpü, kiralık/özmal bilgisi..."></div>
-                </div>
-                <div class="mt-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary fw-bold px-4"><i class="fa-solid fa-save me-1"></i> Çekici / Dorseyi Kaydet</button>
-                    <button type="button" class="btn btn-outline-secondary" onclick="loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse Filosu')">İptal</button>
-                </div>
-            </form>
-        </div>`;
-        return;
-    }
-
-    if (pageId === 'detayli_tir_listesi') {
-        ws.innerHTML = renderBackHomeBar(`
-            <button class="btn btn-sm btn-outline-primary" onclick="loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse Filosu')">Temel Görünüm</button>
-            <button class="btn btn-sm btn-primary" onclick="loadPage('yeni_tir', 'Yeni Çekici / Dorse Ekle', 'Çekici & Dorse Filosu')">+ Yeni Tır Ekle</button>
-        `) + `
-        <div class="card-panel">
-            <h6 class="fw-bold mb-3 border-bottom pb-2"><i class="fa-solid fa-list-check text-info me-2"></i>Detaylı Tır Listesi (Motor No, Şasi No, Ruhsat & Belgeler)</h6>
-            <div class="table-responsive">
-                <table class="table table-hover table-bordered align-middle">
-                    <thead>
-                        <tr>
-                            <th>Çekici / Dorse</th>
-                            <th>Marka / Model / Yıl</th>
-                            <th>Motor No / Şasi No (VIN)</th>
-                            <th>Ruhsat / Dingil / Renk</th>
-                            <th>Dorse Detay</th>
-                            <th>KM / Şube</th>
-                            <th>Resmi Belgeler</th>
-                            <th>Durum</th>
-                            <th>İşlem</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${db.araclar.length ? db.araclar.map(a => `<tr>
-                            <td><span class="badge bg-dark">${esc(a.plaka)}</span><br><span class="badge bg-secondary mt-1">${esc(a.dorsePlaka || '-')}</span></td>
-                            <td><b>${esc(a.marka)}</b><br>${esc(a.model)} <small class="text-muted">(${esc(a.yil)})</small></td>
-                            <td class="small"><b>Motor:</b> ${esc(a.motorNo || '-')}<br><b>Şasi:</b> ${esc(a.sasiNo || '-')}</td>
-                            <td class="small"><b>Ruhsat:</b> ${esc(a.ruhsatNo || '-')}<br>${esc(a.dingilSayisi || '-')} • ${esc(a.renk || '-')}</td>
-                            <td class="small">${esc(a.dorseTipi || '-')}<br>${esc(a.dorseMarka || '-')}<br>${esc(a.tonaj || '-')}</td>
-                            <td class="small">${Number(a.km || 0).toLocaleString('tr-TR')} km<br><span class="text-muted">${esc(a.sube || '-')}</span></td>
-                            <td class="small">K1: ${esc(a.k1Bitis || '-')}<br>Muayene: ${esc(a.muayeneBitis || '-')}<br>Sigorta: ${esc(a.sigortaBitis || '-')}<br>Takograf: ${esc(a.takografBitis || '-')}<br>Egzoz: ${esc(a.egzozBitis || '-')}</td>
-                            <td><span class="badge ${a.durum === 'Boş' ? 'bg-success' : (a.durum === 'Seferde' ? 'bg-warning text-dark' : 'bg-secondary')}">${esc(a.durum)}</span></td>
-                            <td class="text-nowrap">
-                                <button class="btn btn-sm btn-outline-secondary" onclick="toggleTirServis('${a.id}')" title="Servise Al / Boşa Çıkar"><i class="fa-solid fa-wrench"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('araclar','${a.id}','detayli_tir_listesi','Detaylı Tır Listesi')" title="Sil"><i class="fa-solid fa-trash"></i></button>
-                            </td>
-                        </tr>`).join('') : `<tr><td colspan="9" class="text-center text-muted py-4">Henüz kayıtlı çekici / dorse yok. <b>Yeni Çekici / Dorse Ekle</b> bölümünden ekleyebilirsiniz.</td></tr>`}
-                    </tbody>
-                </table>
-            </div>
-        </div>`;
-        return;
-    }
-
-    if (['tum_tirlar', 'bos_tirlar', 'yoldaki_tirlar', 'sanayideki_tirlar', 'belge_takibi'].includes(pageId)) {
-        let list = db.araclar;
-        if (pageId === 'bos_tirlar') list = list.filter(a => a.durum === 'Boş');
-        if (pageId === 'yoldaki_tirlar') list = list.filter(a => a.durum === 'Seferde');
-        if (pageId === 'sanayideki_tirlar') list = list.filter(a => a.durum === 'Serviste');
-        ws.innerHTML = renderBackHomeBar(`
-            <button class="btn btn-sm btn-outline-info" onclick="loadPage('detayli_tir_listesi', 'Detaylı Tır Listesi', 'Çekici & Dorse Filosu')"><i class="fa-solid fa-list-check me-1"></i> Detaylı Liste</button>
-            <button class="btn btn-sm btn-primary" onclick="loadPage('yeni_tir', 'Yeni Çekici / Dorse Ekle', 'Çekici & Dorse Filosu')">+ Yeni Tır</button>
-        `) + `
-        <div class="card-panel"><div class="table-responsive"><table class="table table-hover border"><thead><tr><th>Çekici / Dorse</th><th>Tip / Tonaj</th><th>KM</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-            ${list.length ? list.map(a => `<tr>
-                <td><span class="badge bg-dark">${esc(a.plaka)}</span> <span class="badge bg-secondary">${esc(a.dorsePlaka || '-')}</span><div class="small fw-bold text-primary mt-1">${esc(a.marka)} ${esc(a.model)}</div></td>
-                <td>${esc(a.dorseTipi || '-')} • ${esc(a.tonaj || '-')}</td>
-                <td>${Number(a.km || 0).toLocaleString('tr-TR')} km</td>
-                <td><span class="badge ${a.durum === 'Boş' ? 'bg-success' : (a.durum === 'Seferde' ? 'bg-warning text-dark' : 'bg-secondary')}">${esc(a.durum)}</span></td>
-                <td class="text-nowrap">
-                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleTirServis('${a.id}')" title="Servise Al / Boşa Çıkar"><i class="fa-solid fa-wrench"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('araclar','${a.id}','${pageId}','${title}')" title="Sil"><i class="fa-solid fa-trash"></i></button>
-                </td>
-            </tr>`).join('') : `<tr><td colspan="5" class="text-center text-muted py-4">Kayıt bulunmuyor. <b>+ Yeni Tır</b> ile ekleyebilirsiniz.</td></tr>`}
-        </tbody></table></div></div>`;
-        return;
-    }
-
-    if (pageId === 'yeni_kaptan') {
-        ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-outline-dark" onclick="loadPage('kaptan_listesi', 'Kaptan Listesi', 'Kaptanlar (Sürücüler)')">Kaptan Listesini Gör</button>`) + `
-        <div class="card-panel">
-            <h6 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fa-solid fa-id-card me-2"></i>Yeni Kaptan (Sürücü) Ekle</h6>
-            <form onsubmit="saveGeneric(event, 'kaptanlar', 'kaptan_listesi', 'Kaptan Listesi')">
-                <div class="row g-3">
-                    <div class="col-md-4"><label class="form-label small fw-bold">Ad Soyad *</label><input type="text" name="adSoyad" class="form-control" required></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">Telefon *</label><input type="text" name="telefon" class="form-control" required></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">TC Kimlik No</label><input type="text" name="tcNo" class="form-control" maxlength="11"></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">SRC / Psikoteknik Belgesi</label><input type="text" name="srcBelge" class="form-control" placeholder="SRC 1-5 / Psikoteknik"></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">Ehliyet Sınıfı</label><input type="text" name="ehliyet" class="form-control" placeholder="CE / E"></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">Sabit Maaş (₺)</label><input type="number" name="maas" class="form-control" value="0"></div>
-                </div>
-                <div class="mt-4"><button type="submit" class="btn btn-primary fw-bold px-4">Kaptanı Kaydet</button></div>
-            </form>
-        </div>`;
-        return;
-    }
-
-    if (pageId === 'kaptan_listesi') {
-        ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-primary" onclick="loadPage('yeni_kaptan', 'Yeni Kaptan Ekle', 'Kaptanlar (Sürücüler)')">+ Yeni Kaptan Ekle</button>`) + `
-        <div class="card-panel">
-            <h6 class="fw-bold mb-3 border-bottom pb-2"><i class="fa-solid fa-users me-2 text-primary"></i>Kaptan Listesi</h6>
-            <div class="table-responsive"><table class="table table-hover border"><thead><tr><th>#</th><th>Kaptan Ad Soyad</th><th>İşlem</th></tr></thead><tbody>
-                ${db.kaptanlar.length ? db.kaptanlar.map((k, idx) => `<tr>
-                    <td style="width:60px;">${idx + 1}</td>
-                    <td class="fw-bold">${esc(k.adSoyad)}</td>
-                    <td style="width:90px;"><button class="btn btn-sm btn-outline-danger" onclick="deleteItem('kaptanlar','${k.id}','kaptan_listesi','Kaptan Listesi')" title="Sil"><i class="fa-solid fa-trash"></i></button></td>
-                </tr>`).join('') : `<tr><td colspan="3" class="text-center text-muted py-4">Henüz kaptan kaydı yok.</td></tr>`}
-            </tbody></table></div>
-        </div>`;
-        return;
-    }
-
-    if (pageId === 'yeni_cari') {
-        ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-outline-dark" onclick="loadPage('cari_listesi', 'Cari Listesi', 'Cariler')">Cari Listesini Gör</button>`) + `
-        <div class="card-panel">
-            <h6 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fa-solid fa-building me-2"></i>Yeni Firma / Müşteri Cari Ekle</h6>
-            <form onsubmit="saveGeneric(event, 'cariler', 'cari_listesi', 'Cari Listesi')">
-                <div class="row g-3">
-                    <div class="col-md-6"><label class="form-label small fw-bold">Firma Ünvanı *</label><input type="text" name="unvan" class="form-control" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Vergi / TC No</label><input type="text" name="vergiNo" class="form-control"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Telefon</label><input type="text" name="telefon" class="form-control"></div>
-                    <div class="col-md-12"><label class="form-label small fw-bold">Adres</label><input type="text" name="adres" class="form-control"></div>
-                </div>
-                <div class="mt-4"><button type="submit" class="btn btn-primary fw-bold px-4">Cariyi Kaydet</button></div>
-            </form>
-        </div>`;
-        return;
-    }
-
-    if (pageId === 'cari_listesi') {
-        ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-primary" onclick="loadPage('yeni_cari', 'Yeni Firma / Müşteri Cari', 'Cariler')">+ Yeni Cari Ekle</button>`) + `
-        <div class="card-panel"><div class="table-responsive"><table class="table table-hover border"><thead><tr><th>Ünvan</th><th>Vergi / TC</th><th>Telefon</th><th>İşlem</th></tr></thead><tbody>
-            ${db.cariler.length ? db.cariler.map(c => `<tr>
-                <td class="fw-bold">${esc(c.unvan)}</td>
-                <td>${esc(c.vergiNo || '-')}</td>
-                <td>${esc(c.telefon || '-')}</td>
-                <td><button class="btn btn-sm btn-outline-danger" onclick="deleteItem('cariler','${c.id}','cari_listesi','Cari Listesi')"><i class="fa-solid fa-trash"></i></button></td>
-            </tr>`).join('') : `<tr><td colspan="4" class="text-center text-muted py-4">Cari kaydı yok.</td></tr>`}
-        </tbody></table></div></div>`;
-        return;
-    }
-
-    if (pageId === 'yeni_yuk_talebi') {
-        ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-outline-dark" onclick="loadPage('acik_yuk_talepleri', 'Açık Yük Talepleri', 'Yük Talepleri & Planlama')">Açık Yük Talepleri</button>`) + `
-        <div class="card-panel">
-            <h6 class="fw-bold mb-3 border-bottom pb-2 text-success"><i class="fa-solid fa-boxes-stacked me-2"></i>Yeni Yük Talebi Gir</h6>
-            <form onsubmit="saveYukTalebi(event)">
-                <div class="row g-3">
-                    <div class="col-md-4"><label class="form-label small fw-bold">Gönderici / Müşteri *</label><input type="text" name="musteriAd" list="cariDatalistYuk" class="form-control" required><datalist id="cariDatalistYuk">${db.cariler.map(c => `<option value="${esc(c.unvan)}">`).join('')}</datalist></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">Çıkış İl / Yer *</label><input type="text" name="cikisYer" class="form-control" placeholder="Örn: Kayseri OSB" required></div>
-                    <div class="col-md-4"><label class="form-label small fw-bold">Varış İl / Yer *</label><input type="text" name="varisYer" class="form-control" placeholder="Örn: Mersin Liman" required></div>
-                    <div class="col-md-6"><label class="form-label small fw-bold">Yük Cinsi & Tonaj *</label><input type="text" name="yukBilgi" class="form-control" placeholder="Örn: Paletli Gıda / 22 Ton" required></div>
-                    <div class="col-md-6"><label class="form-label small fw-bold">Navlun Tutarı (₺) *</label><input type="number" name="navlunTutar" class="form-control fw-bold text-success" required></div>
-                </div>
-                <div class="mt-4"><button type="submit" class="btn btn-success fw-bold px-4">Yük Talebini Kaydet</button></div>
-            </form>
-        </div>`;
-        return;
-    }
-
-    if (['acik_yuk_talepleri', 'tum_yuk_talepleri'].includes(pageId)) {
-        const list = pageId === 'acik_yuk_talepleri' ? db.yukTalepleri.filter(y => y.durum === 'Açık') : db.yukTalepleri;
-        ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-success" onclick="loadPage('yeni_yuk_talebi', 'Yeni Yük Talebi Gir', 'Yük Talepleri & Planlama')">+ Yeni Yük Talebi</button>`) + `
-        <div class="card-panel">
-            <div class="table-responsive"><table class="table table-hover border"><thead><tr><th>Müşteri</th><th>Güzergah</th><th>Yük / Tonaj</th><th>Navlun</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-                ${list.length ? list.map(y => `<tr>
-                    <td class="fw-bold">${esc(y.musteriAd)}</td>
-                    <td>${esc(y.cikisYer)} → ${esc(y.varisYer)}</td>
-                    <td>${esc(y.yukBilgi)}</td>
-                    <td class="fw-bold text-success">${Number(y.navlunTutar).toLocaleString('tr-TR')} ₺</td>
-                    <td><span class="badge ${y.durum === 'Açık' ? 'bg-info text-dark' : 'bg-success'}">${esc(y.durum)}</span></td>
-                    <td class="text-nowrap">
-                        ${y.durum === 'Açık' ? `<button class="btn btn-sm btn-primary me-1" onclick="yukToSefer('${y.id}')">Sefere Çevir</button>` : ''}
-                        <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('yukTalepleri','${y.id}','${pageId}','${title}')"><i class="fa-solid fa-trash"></i></button>
-                    </td>
-                </tr>`).join('') : `<tr><td colspan="6" class="text-center text-muted py-4">Yük talebi bulunmuyor.</td></tr>`}
-            </tbody></table></div>
-        </div>`;
-        return;
-    }
-
-    if (pageId === 'yeni_sefer') {
-        const bosTirlar = db.araclar.filter(a => a.durum === 'Boş');
-        const pre = pendingYukForSefer;
-        pendingYukForSefer = null;
-        ws.innerHTML = renderBackHomeBar() + `
-        <div class="card-panel">
-            <h6 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fa-solid fa-route me-2"></i>Yeni Sefer Aç (Yük & Navlun Girişi)</h6>
-            ${bosTirlar.length === 0 ? `<div class="alert alert-warning small">Boşta tır bulunmuyor. Önce <b>Yeni Çekici / Dorse Ekle</b> ekranından tır ekleyin veya seferdeki bir tırı boşa alın.</div>` : ''}
-            <form onsubmit="saveSefer(event)">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Çekici / Dorse Seçimi *</label>
-                        <select name="aracId" class="form-select" required>
-                            <option value="">-- Boş Tır Seçin --</option>
-                            ${bosTirlar.map(a => `<option value="${a.id}">[${esc(a.plaka)} / ${esc(a.dorsePlaka || '-')}] ${esc(formatTirLabel(a))}</option>`).join('')}
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Kaptan (Sürücü) Ad Soyad *</label>
-                        <input type="text" name="kaptanAd" list="kaptanDatalist" class="form-control" value="${esc(pre?.kaptanAd || '')}" required>
-                        <datalist id="kaptanDatalist">${db.kaptanlar.map(k => `<option value="${esc(k.adSoyad)}">`).join('')}</datalist>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Müşteri / Gönderici Firma *</label>
-                        <input type="text" name="musteriAd" list="cariDatalist" class="form-control" value="${esc(pre?.musteriAd || '')}" required>
-                        <datalist id="cariDatalist">${db.cariler.map(c => `<option value="${esc(c.unvan)}">`).join('')}</datalist>
-                    </div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Çıkış Noktası (İl / Gümrük) *</label><input type="text" name="cikisYer" class="form-control" value="${esc(pre?.cikisYer || '')}" placeholder="Örn: Kayseri OSB" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Varış Noktası (İl / Gümrük) *</label><input type="text" name="varisYer" class="form-control" value="${esc(pre?.varisYer || '')}" placeholder="Örn: Mersin Liman" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Yük Cinsi & Tonaj *</label><input type="text" name="yukBilgi" class="form-control" value="${esc(pre?.yukBilgi || '')}" placeholder="Örn: Tekstil / 24 Ton" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Navlun Tutarı (₺) *</label><input type="number" name="navlunTutar" class="form-control fw-bold text-success" value="${pre?.navlunTutar || 0}" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Yükleme / Çıkış Tarihi *</label><input type="date" name="cikisTarih" class="form-control" value="${pre?.cikisTarih || today}" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Tahmini Varış Tarihi *</label><input type="date" name="tahminiVaris" class="form-control" value="${pre?.tahminiVaris || addDaysStr(2)}" required></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">Kaptan Avansı / Yolluk (₺)</label><input type="number" name="avansTutar" class="form-control" value="0"></div>
-                    <div class="col-md-3"><label class="form-label small fw-bold">İrsaliye / Sefer Notu</label><input type="text" name="notlar" class="form-control"></div>
-                </div>
-                <div class="mt-4"><button type="submit" class="btn btn-primary fw-bold px-4">Seferi Başlat</button></div>
-            </form>
-        </div>`;
-        return;
-    }
-
-    if (['tum_seferler', 'acik_seferler', 'kapali_seferler', 'geciken_seferler', 'faturasi_kesilmeyen_seferler'].includes(pageId)) {
-        let list = db.seferler;
-        if (pageId === 'acik_seferler') list = list.filter(s => s.durum === 'Açık');
-        if (pageId === 'kapali_seferler') list = list.filter(s => s.durum === 'Kapalı');
-        if (pageId === 'geciken_seferler') list = list.filter(s => isSeferOverdue(s));
-        if (pageId === 'faturasi_kesilmeyen_seferler') list = list.filter(s => !s.faturaKesildi);
-        ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-primary" onclick="loadPage('yeni_sefer', 'Yeni Sefer Aç', 'Sefer & Yük Operasyonu')">+ Yeni Sefer</button>`) + `<div class="card-panel">${renderSeferTable(list)}</div>`;
-        return;
-    }
-
-    if (pageId === 'finans_ozeti') {
-        const navlunTop = db.seferler.reduce((t, s) => t + Number(s.navlunTutar || 0), 0);
-        const seferGider = db.seferler.reduce((t, s) => t + Number(s.avansTutar || 0) + Number(s.kapanisGider || 0) + Number(s.kapanisYolluk || 0), 0);
-        const modulGider = db.digerIslemler.reduce((t, g) => t + Number(g.tutar || 0), 0);
-        const toplamGider = seferGider + modulGider;
-        const net = navlunTop - toplamGider;
-        ws.innerHTML = renderBackHomeBar() + `
-        <div class="card-panel col-md-8">
-            <h6 class="fw-bold mb-3">Gelir / Gider & Navlun Özeti</h6>
-            <table class="table border">
-                <tr><td>Toplam Navlun Geliri</td><td class="text-end fw-bold text-success">${navlunTop.toLocaleString('tr-TR')} ₺</td></tr>
-                <tr><td>Sefer İçi Giderler (Avans + Yolluk + Mazot/HGS)</td><td class="text-end fw-bold text-danger">${seferGider.toLocaleString('tr-TR')} ₺</td></tr>
-                <tr><td>Servis / Lastik / Diğer Giderler</td><td class="text-end fw-bold text-danger">${modulGider.toLocaleString('tr-TR')} ₺</td></tr>
-                <tr><td class="fw-bold">Net Durum</td><td class="text-end fw-bold ${net >= 0 ? 'text-primary' : 'text-danger'}">${net.toLocaleString('tr-TR')} ₺</td></tr>
-            </table>
-        </div>`;
-        return;
-    }
-
-    if (pageId === 'arac_calisma_takvimi') {
-        const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-        const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
-        const monthStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
-        let headerDays = '';
-        for (let d = 1; d <= daysInMonth; d++) {
-            const fullDate = `${monthStr}-${String(d).padStart(2, '0')}`;
-            headerDays += `<th class="gantt-day-cell ${fullDate === today ? 'gantt-today-col text-danger' : ''}">${d}</th>`;
-        }
-        const carRows = db.araclar.map(arac => {
-            let cells = '';
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dayDate = `${monthStr}-${String(d).padStart(2, '0')}`;
-                const active = db.seferler.find(s => s.aracId === arac.id && dayDate >= s.cikisTarih && dayDate <= (s.gercekVarisTarih || (isSeferOverdue(s) ? today : s.tahminiVaris)));
-                if (active) {
-                    const cls = active.durum === 'Kapalı' ? 'gantt-bar-closed' : (isSeferOverdue(active) ? 'gantt-bar-late' : 'gantt-bar-rent');
-                    cells += `<td class="gantt-day-cell p-0" title="${esc(arac.plaka)}: ${esc(active.cikisYer)} → ${esc(active.varisYer)} (${esc(active.kaptanAd)})"><div class="${cls}">${dayDate === active.cikisTarih || d === 1 ? `${esc(active.cikisYer)}→${esc(active.varisYer)}` : ''}</div></td>`;
-                } else {
-                    cells += `<td class="gantt-day-cell ${dayDate === today ? 'gantt-today-col' : ''}"></td>`;
-                }
-            }
-            return `<tr><td class="gantt-car-col"><div class="fw-bold">${esc(arac.plaka)}</div><div class="small text-muted" style="font-size:0.72rem;">${esc(formatTirLabel(arac))}</div></td>${cells}</tr>`;
-        }).join('');
-        ws.innerHTML = renderBackHomeBar(`
-            <button class="btn btn-sm btn-outline-dark" onclick="changeCalendarMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <span class="fw-bold small">${monthNames[calendarMonth]} ${calendarYear}</span>
-            <button class="btn btn-sm btn-outline-dark" onclick="changeCalendarMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
-        `) + `<div class="card-panel"><div class="gantt-wrapper"><table class="gantt-table"><thead><tr><th class="gantt-car-col">Çekici / Dorse</th>${headerDays}</tr></thead><tbody>${carRows || `<tr><td colspan="${daysInMonth + 1}" class="text-muted py-4">Önce çekici / dorse ekleyin.</td></tr>`}</tbody></table></div></div>`;
-        return;
-    }
-
-    const recs = db.digerIslemler.filter(x => x.modul === pageId);
-    ws.innerHTML = renderBackHomeBar() + `
-    <div class="card-panel mb-3">
-        <h6 class="fw-bold mb-3">${esc(title)} — Yeni Kayıt</h6>
-        <form onsubmit="saveModKayit(event, '${pageId}', '${title}')" class="row g-2">
-            <div class="col-md-3"><select name="plaka" class="form-select form-select-sm"><option value="">-- Çekici Seçin --</option>${db.araclar.map(a => `<option value="${esc(a.plaka)}">${esc(a.plaka)} (${esc(a.dorsePlaka || '-')})</option>`).join('')}</select></div>
-            <div class="col-md-3"><input type="text" name="baslik" class="form-control form-control-sm" placeholder="Açıklama / Fiş No *" required></div>
-            <div class="col-md-2"><input type="date" name="tarih" class="form-control form-control-sm" value="${today}"></div>
-            <div class="col-md-2"><input type="number" step="0.01" name="tutar" class="form-control form-control-sm" placeholder="Tutar (₺)"></div>
-            <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Kaydet</button></div>
-        </form>
-    </div>
-    <div class="card-panel"><div class="table-responsive"><table class="table table-hover border"><thead><tr><th>Plaka</th><th>Açıklama</th><th>Tarih</th><th>Tutar</th><th>İşlem</th></tr></thead><tbody>
-        ${recs.length ? recs.map(r => `<tr>
-            <td>${r.plaka ? `<span class="badge bg-dark">${esc(r.plaka)}</span>` : '-'}</td>
-            <td class="fw-bold">${esc(r.baslik)}</td>
-            <td>${esc(r.tarih)}</td>
-            <td class="fw-bold text-primary">${Number(r.tutar || 0).toLocaleString('tr-TR')} ₺</td>
-            <td><button class="btn btn-sm btn-outline-danger" onclick="deleteItem('digerIslemler','${r.id}','${pageId}','${title}')"><i class="fa-solid fa-trash"></i></button></td>
-        </tr>`).join('') : `<tr><td colspan="5" class="text-center text-muted py-3">Kayıt yok.</td></tr>`}
-    </tbody></table></div></div>`;
-}
-
-function renderSeferTable(list) {
-    return `
-    <div class="table-responsive">
-        <table class="table table-hover border">
-            <thead><tr><th>Sefer No</th><th>Çekici / Dorse</th><th>Kaptan & Müşteri</th><th>Güzergah & Yük</th><th>Navlun</th><th>Durum</th><th>İşlem</th></tr></thead>
-            <tbody>
-                ${list.length === 0 ? `<tr><td colspan="7" class="text-center text-muted py-4">Sefer kaydı bulunmuyor.</td></tr>` :
-                list.map(s => {
-                    const gec = isSeferOverdue(s);
-                    return `
-                    <tr class="${gec ? 'table-danger' : ''}">
-                        <td class="fw-bold">${esc(s.seferNo)}<br><small class="text-muted">${esc(s.cikisTarih)}</small></td>
-                        <td><span class="badge bg-dark">${esc(s.plaka)}</span> <span class="badge bg-secondary">${esc(s.dorsePlaka || '-')}</span><div class="small text-primary mt-1">${esc(s.tirLabel || '')}</div></td>
-                        <td><div class="fw-bold">${esc(s.kaptanAd)}</div><small class="text-muted">${esc(s.musteriAd)}</small></td>
-                        <td><div class="fw-semibold">${esc(s.cikisYer)} → ${esc(s.varisYer)}</div><small class="text-muted">${esc(s.yukBilgi)} • Varış: ${esc(s.tahminiVaris)}</small></td>
-                        <td class="fw-bold text-success">${Number(s.navlunTutar || 0).toLocaleString('tr-TR')} ₺</td>
-                        <td>${gec ? `<span class="badge bg-danger blink-badge">GECİKTİ</span>` : (s.durum === 'Açık' ? `<span class="badge bg-warning text-dark">Yolda</span>` : `<span class="badge bg-secondary">Kapalı</span>`)}</td>
-                        <td class="text-nowrap">
-                            ${s.durum === 'Açık' ? `<button class="btn btn-sm btn-success fw-bold me-1" onclick="openCloseSeferModal('${s.id}')">Kapat</button>` : ''}
-                            <button class="btn btn-sm btn-outline-danger" onclick="deleteSefer('${s.id}')" title="Seferi Sil"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>`;
-                }).join('')}
-            </tbody>
-        </table>
-    </div>`;
-}
-
-function saveTir(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const db = getDB();
-    db.araclar.push({
-        id: 't' + Date.now(),
-        plaka: fd.get('plaka').toUpperCase().trim(),
-        marka: fd.get('marka').trim(),
-        model: fd.get('model').trim(),
-        yil: fd.get('yil'),
-        motorNo: (fd.get('motorNo') || '').toUpperCase().trim(),
-        sasiNo: (fd.get('sasiNo') || '').toUpperCase().trim(),
-        ruhsatNo: (fd.get('ruhsatNo') || '').toUpperCase().trim(),
-        km: Number(fd.get('km') || 0),
-        renk: fd.get('renk') || '',
-        dingilSayisi: fd.get('dingilSayisi') || '',
-        sube: fd.get('sube') || 'Merkez',
-        dorsePlaka: (fd.get('dorsePlaka') || '').toUpperCase().trim(),
-        dorseTipi: fd.get('dorseTipi'),
-        dorseMarka: fd.get('dorseMarka') || '',
-        tonaj: fd.get('tonaj') || '40 Ton',
-        k1Bitis: fd.get('k1Bitis'),
-        muayeneBitis: fd.get('muayeneBitis'),
-        sigortaBitis: fd.get('sigortaBitis'),
-        takografBitis: fd.get('takografBitis'),
-        egzozBitis: fd.get('egzozBitis'),
-        notlar: fd.get('notlar') || '',
-        durum: 'Boş'
-    });
-    saveDB(db);
-    showToast('Çekici / dorse tüm detaylarıyla kaydedildi.');
-    loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse Filosu');
-}
-
-function toggleTirServis(id) {
-    const db = getDB();
-    const t = db.araclar.find(a => a.id === id);
-    if (!t) return;
-    if (t.durum === 'Seferde') {
-        showToast('Seferdeki araç önce seferden kapatılmalıdır.', 'warning');
-        return;
-    }
-    t.durum = t.durum === 'Serviste' ? 'Boş' : 'Serviste';
-    saveDB(db);
-    showToast(`${t.plaka} durumu "${t.durum}" olarak güncellendi.`);
-    loadPage('tum_tirlar', 'Tüm Çekici & Dorseler', 'Çekici & Dorse Filosu');
-}
-
-function saveSefer(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const db = getDB();
-    const tir = db.araclar.find(a => a.id === fd.get('aracId'));
-    if (!tir) { showToast('Geçerli bir boş tır seçin.', 'danger'); return; }
-    tir.durum = 'Seferde';
-    db.seferler.push({
-        id: 's' + Date.now(),
-        seferNo: 'SFR-' + Math.floor(10000 + Math.random() * 90000),
-        aracId: tir.id,
-        plaka: tir.plaka,
-        dorsePlaka: tir.dorsePlaka,
-        tirLabel: formatTirLabel(tir),
-        kaptanAd: fd.get('kaptanAd'),
-        musteriAd: fd.get('musteriAd'),
-        cikisYer: fd.get('cikisYer'),
-        varisYer: fd.get('varisYer'),
-        yukBilgi: fd.get('yukBilgi'),
-        navlunTutar: Number(fd.get('navlunTutar') || 0),
-        cikisTarih: fd.get('cikisTarih'),
-        tahminiVaris: fd.get('tahminiVaris'),
-        avansTutar: Number(fd.get('avansTutar') || 0),
-        notlar: fd.get('notlar'),
-        durum: 'Açık'
-    });
-    saveDB(db);
-    showToast('Sefer açıldı ve tır sefere çıkarıldı.');
-    loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
-}
-
-function deleteSefer(id) {
-    if (!confirm('Bu sefer kaydı silinsin mi?')) return;
-    const db = getDB();
-    const s = db.seferler.find(x => x.id === id);
-    if (s && s.durum === 'Açık') {
-        const t = db.araclar.find(a => a.id === s.aracId);
-        if (t) t.durum = 'Boş';
-    }
-    db.seferler = db.seferler.filter(x => x.id !== id);
-    saveDB(db);
-    showToast('Sefer silindi.');
-    loadPage('tum_seferler', 'Tüm Seferler', 'Sefer & Yük Operasyonu');
-}
-
-function openCloseSeferModal(seferId) {
-    const s = getDB().seferler.find(x => x.id === seferId);
-    if (!s) return;
-    const tir = getDB().araclar.find(a => a.id === s.aracId);
-    document.getElementById('closeSeferId').value = s.id;
-    document.getElementById('closeVarisTarih').value = getTodayStr();
-    document.getElementById('closeVarisKm').value = tir ? tir.km : 0;
-    document.getElementById('closeSeferInfo').innerHTML = `<b>${esc(s.seferNo)}</b> | Çekici: <b>${esc(s.plaka)}</b> | Güzergah: ${esc(s.cikisYer)} → ${esc(s.varisYer)}`;
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('closeSeferModal')).show();
-}
-
-function confirmCloseSefer(e) {
-    e.preventDefault();
-    const id = document.getElementById('closeSeferId').value;
-    const db = getDB();
-    const s = db.seferler.find(x => x.id === id);
-    if (!s) return;
-    s.durum = 'Kapalı';
-    s.gercekVarisTarih = document.getElementById('closeVarisTarih').value;
-    s.kapanisYolluk = Number(document.getElementById('closeYolluk').value || 0);
-    s.kapanisGider = Number(document.getElementById('closeSeferGider').value || 0);
-    s.kapanisNot = document.getElementById('closeNot').value || '';
-    s.faturaKesildi = document.getElementById('closeFatura').checked;
-    const tir = db.araclar.find(a => a.id === s.aracId);
-    if (tir) {
-        tir.durum = 'Boş';
-        const km = Number(document.getElementById('closeVarisKm').value || tir.km);
-        if (km > tir.km) tir.km = km;
-    }
-    saveDB(db);
-    bootstrap.Modal.getInstance(document.getElementById('closeSeferModal')).hide();
-    showToast(`${s.seferNo} kapatıldı, tır boşa alındı.`);
-    loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
-}
-
-function saveYukTalebi(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const db = getDB();
-    db.yukTalepleri.push({
-        id: 'y' + Date.now(),
-        musteriAd: fd.get('musteriAd'),
-        cikisYer: fd.get('cikisYer'),
-        varisYer: fd.get('varisYer'),
-        yukBilgi: fd.get('yukBilgi'),
-        navlunTutar: Number(fd.get('navlunTutar') || 0),
-        durum: 'Açık'
-    });
-    saveDB(db);
-    showToast('Yük talebi eklendi.');
-    loadPage('acik_yuk_talepleri', 'Açık Yük Talepleri', 'Yük Talepleri & Planlama');
-}
-
-function yukToSefer(yukId) {
-    const db = getDB();
-    const y = db.yukTalepleri.find(x => x.id === yukId);
-    if (!y) return;
-    y.durum = 'Sefere Çevrildi';
-    pendingYukForSefer = { musteriAd: y.musteriAd, cikisYer: y.cikisYer, varisYer: y.varisYer, yukBilgi: y.yukBilgi, navlunTutar: y.navlunTutar };
-    saveDB(db);
-    loadPage('yeni_sefer', 'Yeni Sefer Aç', 'Sefer & Yük Operasyonu');
-}
-
-function saveGeneric(e, table, pageId, title) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const db = getDB();
-    const obj = { id: Date.now().toString() };
-    fd.forEach((v, k) => obj[k] = v);
-    db[table].push(obj);
-    saveDB(db);
-    showToast('Kaydedildi.');
-    loadPage(pageId, title);
-}
-
-function saveModKayit(e, modul, title) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const db = getDB();
-    db.digerIslemler.push({
-        id: Date.now().toString(),
-        modul,
-        plaka: fd.get('plaka') || '',
-        baslik: fd.get('baslik'),
-        tarih: fd.get('tarih'),
-        tutar: Number(fd.get('tutar') || 0)
-    });
-    saveDB(db);
-    showToast('Kayıt eklendi.');
-    loadPage(modul, title);
-}
-
-function deleteItem(table, id, pageId, title) {
-    if (!confirm('Bu kayıt silinsin mi?')) return;
-    const db = getDB();
-    db[table] = db[table].filter(x => x.id !== id);
-    saveDB(db);
-    showToast('Kayıt silindi.');
-    loadPage(pageId, title);
-}
-
-function openAI() {
-    const db = getDB();
-    const bos = db.araclar.filter(a => a.durum === 'Boş').length;
-    const yolda = db.seferler.filter(s => s.durum === 'Açık').length;
-    const navlun = db.seferler.reduce((t, s) => t + Number(s.navlunTutar || 0), 0);
-    showToast(`Filo Özeti: ${db.araclar.length} çekici, ${bos} boşta, ${yolda} seferde, toplam navlun ${navlun.toLocaleString('tr-TR')} ₺.`, 'info');
-}
-
-function exportBackup() {
-    const a = document.createElement('a');
-    a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(localStorage.getItem(DB_KEY) || '{}');
-    a.download = 'tir_lojistik_yedek_' + getTodayStr() + '.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-}
-
-function importBackup() {
-    const i = document.createElement('input');
-    i.type = 'file';
-    i.accept = '.json';
-    i.onchange = () => {
-        const f = i.files[0];
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
-            try {
-                const d = JSON.parse(r.result);
-                if (!Array.isArray(d.araclar)) throw 0;
-                saveDB(d);
-                showToast('Yedek yüklendi.');
-                loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
-            } catch { showToast('Geçersiz yedek dosyası.', 'danger'); }
-        };
-        r.readAsText(f);
-    };
-    i.click();
-}
-
-function resetSystem() {
-    if (confirm('Tüm tır ve sefer verileri sıfırlansın mı?')) {
-        localStorage.removeItem(DB_KEY);
-        if (typeof window.__deleteFirestoreDB === 'function') {
-            window.__deleteFirestoreDB().finally(() => location.reload());
-        } else {
-            location.reload();
-        }
-    }
-}
-
-renderSidebar();
-loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
-</script>
-<script>
-// ===== Ek modül: düzenleme, belge takibi, filo özeti, fatura, Excel, güvenlik kontrolleri =====
-const _load = loadPage, _saveSefer = saveSefer, _saveTir = saveTir, _delSefer = deleteSefer, _delItem = deleteItem, _close = confirmCloseSefer;
-let cur = ['dashboard', 'Ana Sayfa / Operasyon Paneli'], yukId = null, ay = '';
-const tl = n => Number(n || 0).toLocaleString('tr-TR') + ' ₺';
-const yenile = () => loadPage(...cur);
-const BELGE = {k1Bitis:'K1 / R2', muayeneBitis:'Muayene', sigortaBitis:'Sigorta / Kasko', takografBitis:'Takograf', egzozBitis:'Egzoz'};
-const belgeler = db => db.araclar.flatMap(a => Object.entries(BELGE).filter(([k]) => a[k]).map(([k, ad]) =>
-  ({plaka:a.plaka, ad, tarih:a[k], gun:Math.round((new Date(a[k]) - new Date(getTodayStr())) / 864e5)}))).sort((x, y) => x.gun - y.gun);
-const tablo = (bas, satir) => `<div class="card-panel mb-3"><div class="table-responsive"><table class="table table-hover border"><thead><tr>${bas.map(b => `<th>${b}</th>`).join('')}</tr></thead><tbody>${satir.map(r => `<tr class="${r.cls || ''}">${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${bas.length}" class="text-center text-muted">Kayıt yok.</td></tr>`}</tbody></table></div></div>`;
-const belgeTablo = list => tablo(['Plaka','Belge','Bitiş','Durum'], list.map(b => Object.assign([esc(b.plaka), b.ad, b.tarih, b.gun < 0 ? `${-b.gun} gün geçti` : `${b.gun} gün kaldı`], {cls: b.gun < 0 ? 'table-danger' : b.gun <= 30 ? 'table-warning' : ''})));
-
-loadPage = function (id, title, cat, el) {
-  cur = [id, title, cat];
-  if (id !== 'yeni_sefer') yukId = null;
-  _load(id === 'filo_ozeti' || id === 'belge_takibi' ? 'dashboard' : id, title, cat, el);
-  const ws = document.getElementById('app-workspace'), db = getDB();
-  if (id === 'belge_takibi') ws.innerHTML = renderBackHomeBar() + belgeTablo(belgeler(db));
-  if (id === 'filo_ozeti') {
-    const inAy = t => !ay || (t || '').startsWith(ay);
-    ws.innerHTML = renderBackHomeBar(`<label class="small">Ay: <input type="month" value="${ay}" onchange="ay=this.value;yenile()"></label>`) +
-      tablo(['Plaka','Sefer','Navlun','Gider','Net'], db.araclar.map(a => {
-        const s = db.seferler.filter(x => x.aracId === a.id && inAy(x.cikisTarih));
-        const gelir = s.reduce((t, x) => t + Number(x.navlunTutar || 0), 0);
-        const gider = s.reduce((t, x) => t + Number(x.avansTutar || 0) + Number(x.kapanisGider || 0) + Number(x.kapanisYolluk || 0), 0)
-          + db.digerIslemler.filter(g => g.plaka === a.plaka && inAy(g.tarih)).reduce((t, g) => t + Number(g.tutar || 0), 0);
-        return [esc(a.plaka), s.length, tl(gelir), tl(gider), `<b>${tl(gelir - gider)}</b>`];
-      }));
-  }
-  if (id === 'dashboard') {
-    const yakin = belgeler(db).filter(b => b.gun <= 30);
-    if (yakin.length) ws.insertAdjacentHTML('beforeend', '<h6 class="fw-bold mt-3">Süresi dolan / 30 gün içinde dolacak belgeler</h6>' + belgeTablo(yakin));
-  }
-  if (id === 'kaptan_listesi') ws.innerHTML = renderBackHomeBar(`<button class="btn btn-sm btn-primary" onclick="loadPage('yeni_kaptan','Yeni Kaptan Ekle')">+ Yeni Kaptan</button>`) +
-    tablo(['Ad Soyad','Telefon','SRC','Ehliyet','Maaş','İşlem'], db.kaptanlar.map(k => [esc(k.adSoyad), esc(k.telefon), esc(k.srcBelge), esc(k.ehliyet), tl(k.maas), `<button class="btn btn-sm btn-outline-danger" onclick="deleteItem('kaptanlar','${k.id}')">Sil</button>`]));
-  ws.querySelectorAll('[onclick^="deleteItem("],[onclick^="deleteSefer("]').forEach(b => {
-    const q = [...b.getAttribute('onclick').matchAll(/'([^']*)'/g)].map(m => m[1]);
-    const [t, i] = b.getAttribute('onclick').startsWith('deleteSefer') ? ['seferler', q[0]] : q;
-    b.insertAdjacentHTML('beforebegin', `<button class="btn btn-sm btn-outline-primary me-1" onclick="duzenle('${t}','${i}')">Düzenle</button>`);
-    const r = db[t].find(x => x.id === i);
-    if (t === 'seferler' && r && r.durum === 'Kapalı') b.insertAdjacentHTML('beforebegin', `<button class="btn btn-sm btn-outline-success me-1" onclick="fatura('${i}')">${r.faturaKesildi ? 'Fatura ✓' : 'Fatura kesildi'}</button>`);
-  });
-  if (ws.querySelector('table:not(.gantt-table)')) ws.insertAdjacentHTML('afterbegin', '<button class="btn btn-sm btn-success mb-2" onclick="excel()">Excel\'e aktar (CSV)</button>');
-};
-
-function fatura(id) { const db = getDB(), s = db.seferler.find(x => x.id === id); s.faturaKesildi = !s.faturaKesildi; saveDB(db); yenile(); }
-
-function excel() {
-  const csv = [...document.querySelector('#app-workspace table').rows].map(r => [...r.cells].filter(c => !c.querySelector('button'))
-    .map(c => { let v = c.innerText.replace(/\s+/g, ' ').trim(); if (/^[=+@-]/.test(v) && isNaN(v.replace(/[.,₺ ]/g, ''))) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }).join(';')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv'}));
-  a.download = `${cur[0]}_${getTodayStr()}.csv`; a.click();
-}
-
-const ALAN = {
-  araclar: 'plaka marka model yil motorNo sasiNo ruhsatNo km renk sube dorsePlaka dorseTipi dorseMarka tonaj k1Bitis muayeneBitis sigortaBitis takografBitis egzozBitis notlar',
-  kaptanlar: 'adSoyad telefon tcNo srcBelge ehliyet maas', cariler: 'unvan vergiNo telefon adres',
-  yukTalepleri: 'musteriAd cikisYer varisYer yukBilgi navlunTutar',
-  seferler: 'kaptanAd musteriAd cikisYer varisYer yukBilgi navlunTutar cikisTarih tahminiVaris avansTutar kapanisYolluk kapanisGider notlar',
-  digerIslemler: 'plaka baslik tarih tutar'
-};
-const AD = {plaka:'Plaka',marka:'Marka',model:'Model',yil:'Yıl',motorNo:'Motor No',sasiNo:'Şasi No',ruhsatNo:'Ruhsat No',km:'KM',renk:'Renk',sube:'Şube',dorsePlaka:'Dorse Plaka',dorseTipi:'Dorse Tipi',dorseMarka:'Dorse Marka',tonaj:'Tonaj',notlar:'Not',adSoyad:'Ad Soyad',telefon:'Telefon',tcNo:'TC No',srcBelge:'SRC',ehliyet:'Ehliyet',maas:'Maaş',unvan:'Ünvan',vergiNo:'Vergi No',adres:'Adres',musteriAd:'Müşteri',cikisYer:'Çıkış',varisYer:'Varış',yukBilgi:'Yük',navlunTutar:'Navlun',kaptanAd:'Kaptan',cikisTarih:'Çıkış Tarihi',tahminiVaris:'Tahmini Varış',avansTutar:'Avans',kapanisYolluk:'Yolluk',kapanisGider:'Yol Gideri',baslik:'Açıklama',tarih:'Tarih',tutar:'Tutar',...BELGE};
-
-document.body.insertAdjacentHTML('beforeend', '<div class="modal fade" id="edit" tabindex="-1"><div class="modal-dialog modal-lg"><form class="modal-content" onsubmit="kaydet(event)"><div class="modal-header">Kaydı Düzenle</div><div class="modal-body row g-2" id="editBody"></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button><button class="btn btn-primary">Kaydet</button></div></form></div></div>');
-let hedef;
-const modal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('edit'));
-function duzenle(t, id) {
-  const r = getDB()[t].find(x => x.id === id); hedef = [t, id];
-  document.getElementById('editBody').innerHTML = ALAN[t].split(' ').filter(k => !(t === 'digerIslemler' && k === 'plaka')).map(k =>
-    `<label class="col-md-4 small">${AD[k]}<input class="form-control" name="${k}" value="${esc(r[k])}" type="${/Bitis|Tarih|tarih|Varis$/.test(k) ? 'date' : /^(km|yil|maas|tutar)$|Tutar|Yolluk|Gider/.test(k) ? 'number' : 'text'}" step="any"></label>`).join('');
-  modal().show();
-}
-function kaydet(e) {
-  e.preventDefault();
-  const [t, id] = hedef, db = getDB(), r = db[t].find(x => x.id === id), v = Object.fromEntries(new FormData(e.target));
-  if (t === 'araclar') {
-    v.plaka = v.plaka.toUpperCase().trim();
-    if (!v.plaka || db.araclar.some(a => a.id !== id && a.plaka === v.plaka)) return showToast('Plaka boş veya başka araçta kayıtlı.', 'danger');
-    db.seferler.filter(s => s.aracId === id).forEach(s => { s.plaka = v.plaka; s.dorsePlaka = v.dorsePlaka; });
-    db.digerIslemler.filter(g => g.plaka === r.plaka).forEach(g => g.plaka = v.plaka);
-  }
-  Object.assign(r, v); saveDB(db); modal().hide(); showToast('Güncellendi.'); yenile();
-}
-
-saveTir = e => {
-  e.preventDefault();
-  const p = e.target.plaka.value.toUpperCase().trim();
-  if (getDB().araclar.some(a => a.plaka === p)) return showToast('Bu plaka zaten kayıtlı.', 'danger');
-  _saveTir(e);
-};
-yukToSefer = id => { pendingYukForSefer = getDB().yukTalepleri.find(y => y.id === id); loadPage('yeni_sefer', 'Yeni Sefer Aç'); yukId = id; };
-saveSefer = e => {
-  e.preventDefault();
-  const f = e.target;
-  if (f.tahminiVaris.value < f.cikisTarih.value) return showToast('Varış tarihi çıkıştan önce olamaz.', 'danger');
-  if (getDB().seferler.some(s => s.durum === 'Açık' && s.kaptanAd === f.kaptanAd.value)) return showToast('Bu kaptan şu an başka seferde.', 'danger');
-  const y = yukId; _saveSefer(e);
-  if (y) { const db = getDB(); db.yukTalepleri.find(x => x.id === y).durum = 'Sefere Çevrildi'; db.seferler.at(-1).yukId = y; saveDB(db); }
-};
-deleteSefer = id => {
-  const s = getDB().seferler.find(x => x.id === id); _delSefer(id);
-  const db = getDB(), y = db.yukTalepleri.find(x => x.id === s.yukId);
-  if (y && !db.seferler.some(x => x.id === id)) { y.durum = 'Açık'; saveDB(db); }
-};
-deleteItem = (t, id) => {
-  if (t === 'araclar' && getDB().seferler.some(s => s.aracId === id)) return showToast('Sefer geçmişi olan araç silinemez.', 'warning');
-  _delItem(t, id, cur[0], cur[1]);
-};
-confirmCloseSefer = e => {
-  const s = getDB().seferler.find(x => x.id === document.getElementById('closeSeferId').value);
-  const t = getDB().araclar.find(a => a.id === s.aracId);
-  if (document.getElementById('closeVarisTarih').value < s.cikisTarih || (t && Number(document.getElementById('closeVarisKm').value) < t.km)) { e.preventDefault(); return showToast('Varış tarihi veya KM öncekinden küçük olamaz.', 'danger'); }
-  _close(e);
-};
-openAI = () => loadPage('filo_ozeti', 'Filo Özeti');
-loadPage('dashboard', 'Ana Sayfa / Operasyon Paneli');
-</script>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword as signIn, createUserWithEmailAndPassword as signUp, updatePassword, deleteUser, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-const firebaseConfig = {
+const cfg = {
   apiKey: "AIzaSyCoVy_-BJcyxTZiJjud3Zoth-n-rUU3aoU",
   authDomain: "tir-3cb41.firebaseapp.com",
   projectId: "tir-3cb41",
@@ -1359,131 +74,539 @@ const firebaseConfig = {
   messagingSenderId: "128811700287",
   appId: "1:128811700287:web:de123e2912bec783d1a88a"
 };
-const app = initializeApp(firebaseConfig), fs = getFirestore(app), auth = getAuth(app);
-// İkinci bağlantı: admin kullanıcı eklerken kendi oturumu kapanmasın diye
-const auth2 = getAuth(initializeApp(firebaseConfig, 'ikinci'));
-const ADMIN = 'master@tir-erp.local';
-const email = k => k.trim().split('@')[0].toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9._-]/g, '') + '@tir-erp.local';
-const docRef = doc(fs, 'tir_erp_db', DB_KEY);
+const app = initializeApp(cfg), fs = getFirestore(app), auth = getAuth(app);
+const auth2 = getAuth(initializeApp(cfg, 'ikinci')); // kullanıcı yönetimi: açık oturum kapanmasın
+const KEY = 'tir_lojistik_erp_db_v2', ADMIN = 'master@tir-erp.local', REF = doc(fs, 'tir_erp_db', KEY);
+
+/* ---------- Modüller ve veri şeması ---------- */
+const MOD = {
+  ana: ['Ana Sayfa / Operasyon Paneli', 'gauge-high'], takvim: ['Çekici & Sefer Takvimi', 'calendar-week'],
+  ozet: ['Filo Özeti', 'clipboard-list'], finans: ['Gelir / Gider Analizi', 'chart-line'],
+  filo: ['Çekici & Dorse Filosu', 'truck-front'], sefer: ['Sefer & Yük Operasyonu', 'route'],
+  yuk: ['Yük Talepleri & Planlama', 'boxes-stacked'], kaptan: ['Kaptanlar (Sürücüler)', 'id-card'],
+  cari: ['Cariler (Müşteri / Gönderici)', 'building'], servis: ['Servis, Lastik & Giderler', 'wrench'],
+  kullanici: ['Kullanıcılar ve Yetkiler', 'users'], cikis: ['Çıkış (master)', 'right-from-bracket']
+};
+const LEGACY = Object.keys(MOD).filter(m => m !== 'kullanici'); // eski kullanıcılar için
+
+// alan: anahtar(*zorunlu):Etiket + tür  (# sayı, ~ tarih, ! bitiş tarihi, ? tik, @ bağlantı, = seçenek)
+const S = (t, s) => ({ t, f: s.split(',').map(p => {
+  const [, k, r, l, y, o] = p.match(/^(\w+)(\*?):([^#~!?@=]+)([#~!?@=]?)(.*)$/);
+  return { k, req: !!r, l, y, o };
+}) });
+const SCH = {
+  araclar: S('Çekiciler', 'plaka*:Çekici Plaka,marka*:Marka,model:Model,yil:Model Yılı,km:KM#,motorNo:Motor No,sasiNo:Şasi No,ruhsatNo:Ruhsat No,renk:Renk,dingilSayisi:Dingil Sayısı,sube:Şube / Garaj,dorseId:Bağlı Dorse@dorseler,durum:Durum=Aktif|Serviste,muayeneBitis:Muayene Bitiş!,sigortaBitis:Sigorta Bitiş!,k1Bitis:K1 / R2 Bitiş!,takografBitis:Takograf Bitiş!,egzozBitis:Egzoz Bitiş!,bakimTarih:Sonraki Bakım!,notlar:Not'),
+  dorseler: S('Dorseler', 'plaka*:Dorse Plaka,tip:Tip=Tenteli|Frigo|Damper|Lowbed|Sal|Konteyner|Tanker,marka:Marka / Model,tonaj:Tonaj,durum:Durum=Aktif|Serviste,muayeneBitis:Muayene Bitiş!,sigortaBitis:Sigorta Bitiş!,bakimTarih:Sonraki Bakım!,notlar:Not'),
+  seferler: S('Seferler', 'aracId*:Çekici@araclar,dorseId:Dorse@dorseler,kaptanId*:Kaptan@kaptanlar,cariId*:Müşteri / Gönderici@cariler,cikisYer*:Yükleme Yeri,varisYer*:Teslim Yeri,yukBilgi:Yük,cikisTarih*:Çıkış~,tahminiVaris*:Tahmini Varış~,varisTarih:Teslim Tarihi~,varisKm:Varış KM#,navlunTutar:Navlun ₺#,hakedis:Kaptan Hakedişi ₺#,durum:Durum=Planlandı|Yolda|Teslim Edildi|İptal,faturaKesildi:Fatura kesildi?,notlar:Teslim / İrsaliye Notu'),
+  yukTalepleri: S('Yük Talepleri', 'cariId*:Müşteri / Gönderici@cariler,cikisYer*:Yükleme Yeri,varisYer*:Teslim Yeri,yukBilgi:Yük,yuklemeTarih:Yükleme Tarihi~,navlunTutar:Navlun ₺#,aracId:Planlanan Çekici@araclar,durum:Durum=Yeni|Planlandı|Sefere Çevrildi|İptal,notlar:Not'),
+  kaptanlar: S('Kaptanlar', 'adSoyad*:Ad Soyad,telefon:Telefon,tcNo:TC Kimlik No,ehliyet:Ehliyet Sınıfı,ehliyetBitis:Ehliyet Bitiş!,srcBelge:SRC Türü,srcBitis:SRC Bitiş!,psikoteknikBitis:Psikoteknik Bitiş!,takografKartBitis:Takograf Kartı Bitiş!,maas:Maaş ₺#'),
+  kaptanHareket: S('Avans / Hakediş / Ödeme', 'kaptanId*:Kaptan@kaptanlar,tur:Tür=Avans|Hakediş|Ödeme,tarih*:Tarih~,tutar*:Tutar ₺#,aciklama:Açıklama'),
+  cariler: S('Cari Kartları', 'unvan*:Ünvan,tur:Tür=Müşteri|Gönderici|Tedarikçi,vergiNo:Vergi No,telefon:Telefon,adres:Adres'),
+  cariHareket: S('Tahsilat / Ödeme Hareketleri', 'cariId*:Cari@cariler,tur:Tür=Tahsilat|Ödeme,tarih*:Tarih~,tutar*:Tutar ₺#,aciklama:Açıklama'),
+  servisler: S('Servis & Bakım', 'varlikId*:Çekici / Dorse@varlik,tur:Tür=Bakım|Onarım|Kaza / Hasar,tarih*:Tarih~,km:KM#,tutar:Tutar ₺#,sonrakiTarih:Sonraki Bakım~,aciklama:Açıklama'),
+  lastikler: S('Lastik Takibi', 'seriNo*:Seri No,marka:Marka,ebat:Ebat,varlikId:Takılı Araç@varlik,konum:Konum (dingil),durum:Durum=Takılı|Depoda|Hurda,takmaTarih:Takma Tarihi~,takmaKm:Takma KM#,tutar:Tutar ₺#'),
+  giderler: S('Yakıt / Geçiş / Sefer Giderleri', 'tur:Tür=Yakıt|HGS / Köprü|Kantar|Harç|Yolluk|Diğer,tarih*:Tarih~,tutar*:Tutar ₺#,litre:Litre#,aracId:Çekici@araclar,seferId:Sefer@seferler,aciklama:Açıklama')
+};
+
+/* ---------- Yardımcılar ---------- */
+let DB = null, ME = null, USERS = [], page = 'ana', detail = '', filt = 'aktif';
 const $ = id => document.getElementById(id);
-let rol = null, hazir = false, dur = null;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+let ay = today().slice(0, 7);
+const uid = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = n => Number(n || 0).toLocaleString('tr-TR');
+const tl = n => num(n) + ' ₺';
+const sum = (a, k = 'tutar') => a.reduce((t, x) => t + Number(x[k] || 0), 0);
+const mailOf = k => k.trim().split('@')[0].toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, c => 'cgiosu'['çğıöşü'.indexOf(c)]).replace(/[^a-z0-9._-]/g, '') + '@tir-erp.local';
+const isMaster = () => auth.currentUser?.email === ADMIN;
+const ro = () => ME?.rol === 'gor';
+const can = m => m === 'cikis' || isMaster() || (ME?.moduller || LEGACY).includes(m);
+const toast = (msg, c = 'success') => { $('tm').textContent = msg; $('ts').className = `toast border-0 text-bg-${c}`; bootstrap.Toast.getOrCreateInstance($('ts')).show(); return false; };
 
-function setBadge(text, cls) { const b = $('fbSyncBadge'); b.className = 'badge ' + cls; b.textContent = text; }
+const get = (c, id) => DB[c].find(x => x.id === id);
+const nm = r => r ? (r.plaka || r.adSoyad || r.unvan || r.seferNo || '—') : '—';
+const vehicle = id => get('araclar', id) || get('dorseler', id);
+const refName = (c, id) => esc(nm(c === 'varlik' ? vehicle(id) : get(c, id)));
+const options = c => c === 'varlik'
+  ? [...DB.araclar.map(a => [a.id, 'Çekici: ' + a.plaka]), ...DB.dorseler.map(d => [d.id, 'Dorse: ' + d.plaka])]
+  : DB[c].map(r => [r.id, nm(r)]);
+const done = s => s.durum === 'Yolda' || s.durum === 'Teslim Edildi';
+const active = (k, id) => DB.seferler.find(s => s.durum === 'Yolda' && s[k] === id);
+const late = s => s.durum === 'Yolda' && s.tahminiVaris < today();
+const status = a => active('aracId', a.id) ? 'Seferde' : a.durum === 'Serviste' ? 'Serviste' : 'Boş';
+const route = s => `${esc(s.cikisYer)} → ${esc(s.varisYer)}`;
+const badge = t => `<span class="badge text-bg-${{ 'Boş': 'success', Seferde: 'primary', Yolda: 'primary', Serviste: 'secondary', 'Teslim Edildi': 'success', 'Planlandı': 'info', Yeni: 'warning', Gecikti: 'danger', 'İptal': 'dark' }[t] || 'secondary'}">${t}</span>`;
 
-document.body.insertAdjacentHTML('beforeend', `
-<div id="girisEkrani" style="position:fixed;inset:0;background:#0f172a;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px">
-  <form id="girisForm" class="bg-white rounded p-4 w-100" style="max-width:340px">
-    <h5 class="fw-bold mb-3">TIR ERP Giriş</h5>
-    <input name="k" class="form-control mb-2" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-    <input name="s" type="password" class="form-control mb-2" placeholder="Şifre" autocomplete="new-password" required>
-    <label class="small mb-2"><input type="checkbox" onchange="this.form.s.type=this.checked?'text':'password'"> Şifreyi göster</label>
-    <button class="btn btn-primary w-100">Giriş Yap</button>
-    <div id="girisHata" class="text-danger small mt-2"></div>
-  </form>
-</div>`);
-$('girisForm').onsubmit = async e => {
-  e.preventDefault(); $('girisHata').textContent = '';
-  try { await signInWithEmailAndPassword(auth, email(e.target.k.value), e.target.s.value); }
-  catch (err) { $('girisHata').textContent = 'Giriş yapılamadı: ' + (err.code === 'auth/invalid-credential' ? email(e.target.k.value).split('@')[0] + ' için kullanıcı adı veya şifre yanlış.' : err.code); }
-};
-const cikis = async () => { dur?.(); hazir = false; localStorage.removeItem(DB_KEY); await signOut(auth); location.reload(); };
-
-// Kayıtları yetkiye göre buluta yaz
-window.saveDB = db => {
-  if (hazir && rol === 'gor') { showToast('Sadece görüntüleme yetkiniz var.', 'danger'); throw new Error('yetki yok'); }
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
-  if (!hazir) return;
-  setBadge('Kaydediliyor...', 'bg-warning text-dark');
-  setDoc(docRef, { data: db, updatedAt: new Date().toISOString() })
-    .then(() => setBadge('Ortak Veri Aktif', 'bg-success'))
-    .catch(err => { setBadge('KAYDEDİLEMEDİ', 'bg-danger'); showToast('Buluta kaydedilemedi: ' + err.code, 'danger'); });
-};
-window.__deleteFirestoreDB = () => deleteDoc(docRef);
-const sifirla = window.resetSystem, yukle = window.importBackup;
-window.resetSystem = () => rol === 'admin' ? sifirla() : showToast('Sadece admin sıfırlayabilir.', 'danger');
-window.importBackup = () => rol === 'admin' ? yukle() : showToast('Sadece admin yedek yükleyebilir.', 'danger');
-
-const onceki = window.loadPage;
-window.loadPage = (id, title, cat, el) => {
-  onceki(id, title, cat, el);
-  if (id === 'kullanicilar' && rol === 'admin') kullaniciSayfasi();
-};
-
-async function kullaniciSayfasi() {
-  const ws = $('app-workspace');
-  ws.innerHTML = renderBackHomeBar() + `
-  <form id="kForm" class="card-panel mb-3 row g-2">
-    <div class="col-md-3"><input name="k" class="form-control" placeholder="Kullanıcı adı" required minlength="3"></div>
-    <div class="col-md-3"><input name="s" class="form-control" placeholder="Şifre (en az 6)" required minlength="6"></div>
-    <div class="col-md-3"><select name="r" class="form-select"><option value="duzenle">Görür + ekler/düzenler/siler</option><option value="gor">Sadece görür</option></select></div>
-    <div class="col-md-3"><button class="btn btn-primary w-100">Kullanıcı Ekle</button></div>
-  </form>
-  <div class="card-panel"><table class="table"><thead><tr><th>Kullanıcı</th><th>Yetki</th><th></th></tr></thead><tbody id="kListe"></tbody></table></div>`;
-  $('kForm').onsubmit = ekle;
-  const liste = await getDocs(collection(fs, 'kullanicilar')), tb = $('kListe');
-  if (!tb) return;
-  liste.forEach(d => {
-    const u = d.data(), tr = tb.insertRow();
-    tr.innerHTML = `<td>${esc(u.ad)}</td><td><select class="form-select form-select-sm"><option value="duzenle">Düzenleyebilir</option><option value="gor">Sadece görür</option></select></td><td><button class="btn btn-sm btn-outline-danger">Erişimi Kaldır</button></td>`;
-    const sec = tr.querySelector('select');
-    sec.value = u.rol;
-    sec.onchange = () => setDoc(d.ref, { ad: u.ad, rol: sec.value }).then(() => showToast('Yetki güncellendi.'));
-    tr.querySelector('button').onclick = () => confirm(u.ad + ' artık giremesin mi?') && deleteDoc(d.ref).then(kullaniciSayfasi);
+/* ---------- Veri: varsayılanlar, eski kayıtları dönüştürme, kayıt ---------- */
+function norm(d = {}) {
+  const db = { ...d };
+  Object.keys(SCH).forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
+  const link = (c, key, val, extra = {}) => {
+    if (!val) return '';
+    let r = db[c].find(x => x[key] === val);
+    if (!r) db[c].push(r = { id: uid(), [key]: val, ...extra });
+    return r.id;
+  };
+  db.araclar.forEach(a => {
+    if (a.dorsePlaka) a.dorseId = link('dorseler', 'plaka', a.dorsePlaka, { tip: a.dorseTipi || '', marka: a.dorseMarka || '', tonaj: a.tonaj || '', durum: 'Aktif' });
+    ['dorsePlaka', 'dorseTipi', 'dorseMarka', 'tonaj'].forEach(k => delete a[k]);
+    if (a.durum !== 'Serviste') a.durum = 'Aktif';
   });
+  db.seferler.forEach(s => {
+    if ('kaptanAd' in s) { s.kaptanId = link('kaptanlar', 'adSoyad', s.kaptanAd); delete s.kaptanAd; }
+    if ('musteriAd' in s) { s.cariId = link('cariler', 'unvan', s.musteriAd, { tur: 'Müşteri' }); delete s.musteriAd; }
+    if ('dorsePlaka' in s) { s.dorseId = link('dorseler', 'plaka', s.dorsePlaka, { durum: 'Aktif' }); delete s.dorsePlaka; }
+    s.durum = { 'Açık': 'Yolda', 'Kapalı': 'Teslim Edildi' }[s.durum] || s.durum;
+    if (s.gercekVarisTarih) s.varisTarih = s.gercekVarisTarih;
+    if (s.kapanisNot) s.notlar = [s.notlar, s.kapanisNot].filter(Boolean).join(' / ');
+    for (const [k, tur] of [['kapanisYolluk', 'Yolluk'], ['kapanisGider', 'Diğer']])
+      if (Number(s[k])) db.giderler.push({ id: uid(), tur, tutar: Number(s[k]), tarih: s.varisTarih || s.cikisTarih || today(), seferId: s.id, aracId: s.aracId || '' });
+    if (Number(s.avansTutar) && s.kaptanId) db.kaptanHareket.push({ id: uid(), kaptanId: s.kaptanId, tur: 'Avans', tutar: Number(s.avansTutar), tarih: s.cikisTarih || today(), aciklama: s.seferNo || '' });
+    ['kapanisYolluk', 'kapanisGider', 'avansTutar', 'gercekVarisTarih', 'kapanisNot', 'plaka', 'tirLabel'].forEach(k => delete s[k]);
+  });
+  db.yukTalepleri.forEach(y => {
+    if ('musteriAd' in y) { y.cariId = link('cariler', 'unvan', y.musteriAd, { tur: 'Müşteri' }); delete y.musteriAd; }
+    if (y.durum === 'Açık') y.durum = 'Yeni';
+  });
+  (db.digerIslemler || []).forEach(x => {
+    const v = db.araclar.find(a => a.plaka === x.plaka)?.id || '';
+    const b = { id: x.id, tarih: x.tarih || '', tutar: Number(x.tutar || 0), aciklama: x.baslik || '' };
+    if (x.modul === 'mazot_hgs_gider') db.giderler.push({ ...b, tur: 'Diğer', aracId: v });
+    else if (x.modul === 'lastik_islemleri') db.lastikler.push({ ...b, seriNo: x.baslik || '-', takmaTarih: b.tarih, varlikId: v, durum: 'Takılı' });
+    else db.servisler.push({ ...b, tur: x.modul === 'hasar_kayitlari' ? 'Kaza / Hasar' : 'Bakım', varlikId: v });
+  });
+  delete db.digerIslemler;
+  return db;
+}
+function commit() {
+  $('sync').textContent = 'Kaydediliyor…';
+  setDoc(REF, { data: JSON.parse(JSON.stringify(DB)), v2: true, updatedAt: new Date().toISOString() })
+    .then(() => $('sync').textContent = 'Kaydedildi')
+    .catch(e => { $('sync').textContent = 'KAYDEDİLEMEDİ'; toast('Buluta kaydedilemedi: ' + e.code, 'danger'); });
 }
 
-async function ekle(e) {
-  e.preventDefault();
-  const f = e.target, mail = email(f.k.value), sifre = f.s.value;
-  if (mail === ADMIN || mail.indexOf('@') < 3) return showToast('Bu kullanıcı adı kullanılamaz.', 'danger');
-  try {
-    let c;
-    try { c = await createUserWithEmailAndPassword(auth2, mail, sifre); }
-    catch (err) {
-      if (err.code !== 'auth/email-already-in-use') throw err;
-      c = await signInWithEmailAndPassword(auth2, mail, sifre); // eski kullanıcıya erişimi geri ver
+/* ---------- Form ---------- */
+const MD = () => bootstrap.Modal.getOrCreateInstance($('md'));
+function modal(title, html, submit) {
+  $('mt').textContent = title;
+  $('mb').innerHTML = html;
+  $('mf').onsubmit = async e => {
+    e.preventDefault();
+    const b = e.submitter; if (b) b.disabled = true;
+    if (await submit(new FormData($('mf'))) !== false) MD().hide();
+    if (b) b.disabled = false;
+  };
+  MD().show();
+}
+function field(f, v = '') {
+  const a = `name="${f.k}" ${f.req ? 'required' : ''}`;
+  if (f.y === '?') return `<label class="col-md-4 small align-self-end"><input type="checkbox" ${a} ${v ? 'checked' : ''}> ${f.l}</label>`;
+  let input;
+  if (f.y === '=' || f.y === '@') {
+    const o = f.y === '=' ? f.o.split('|').map(x => [x, x]) : [['', '— seçin —'], ...options(f.o)];
+    if (f.y === '=' && v && !o.some(x => x[0] === v)) o.push([v, v]);
+    input = `<select class="form-select" ${a}>${o.map(([id, t]) => `<option value="${esc(id)}" ${id === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  } else {
+    const type = f.y === '#' ? 'type="number" step="any" min="0"' : f.y ? 'type="date"' : 'type="text"';
+    input = `<input class="form-control" ${type} ${a} value="${esc(v)}">`;
+  }
+  return `<label class="col-md-4 small fw-semibold">${f.l}${f.req ? ' *' : ''}${input}</label>`;
+}
+function check(c, r, old) {
+  if (r.plaka !== undefined) {
+    r.plaka = r.plaka.toUpperCase();
+    if (DB[c].some(x => x.id !== r.id && x.plaka === r.plaka)) return 'Bu plaka zaten kayıtlı.';
+  }
+  if (c === 'araclar') {
+    if (active('aracId', r.id) && (r.durum === 'Serviste' || (old?.dorseId || '') !== r.dorseId)) return 'Seferdeki çekicinin dorsesi veya durumu değiştirilemez.';
+    const trip = r.dorseId && active('dorseId', r.dorseId);
+    if (trip && trip.aracId !== r.id) return 'Bu dorse şu an başka bir çekiciyle seferde.';
+    DB.araclar.forEach(a => { if (r.dorseId && a.id !== r.id && a.dorseId === r.dorseId) a.dorseId = ''; });
+  }
+  if (c === 'seferler') {
+    r.dorseId ||= get('araclar', r.aracId)?.dorseId || '';
+    if (r.durum === 'Teslim Edildi') r.varisTarih ||= today();
+    if (r.tahminiVaris < r.cikisTarih || (r.varisTarih && r.varisTarih < r.cikisTarih)) return 'Varış tarihi çıkıştan önce olamaz.';
+    if (r.durum === 'Yolda') {
+      for (const [k, t] of [['aracId', 'Çekici'], ['kaptanId', 'Kaptan'], ['dorseId', 'Dorse']])
+        if (r[k] && DB.seferler.some(s => s.id !== r.id && s.durum === 'Yolda' && s[k] === r[k])) return t + ' şu an başka bir seferde.';
+      if (get('araclar', r.aracId)?.durum === 'Serviste' || get('dorseler', r.dorseId)?.durum === 'Serviste') return 'Servisteki araç sefere çıkamaz.';
     }
-    await setDoc(doc(fs, 'kullanicilar', c.user.uid), { ad: mail.split('@')[0], rol: f.r.value });
-    await signOut(auth2);
-    showToast('Kullanıcı eklendi: ' + mail.split('@')[0]);
-    kullaniciSayfasi();
-  } catch (err) { showToast('Eklenemedi: ' + err.code, 'danger'); }
+    const a = get('araclar', r.aracId);
+    if (r.durum === 'Teslim Edildi' && a && r.varisKm) {
+      if (old?.durum !== 'Teslim Edildi' && r.varisKm < a.km) return 'Varış KM, güncel KM’den küçük olamaz.';
+      a.km = Math.max(a.km || 0, r.varisKm);
+    }
+    r.seferNo ||= 'SFR-' + (Math.max(10000, ...DB.seferler.map(s => Number(String(s.seferNo).slice(4)) || 0)) + 1);
+  }
+  if (c === 'yukTalepleri' && r.durum === 'Planlandı' && (!r.aracId || !r.yuklemeTarih)) return 'Planlama için çekici ve yükleme tarihi seçin.';
+  if (c === 'servisler' && r.sonrakiTarih) { const v = vehicle(r.varlikId); if (v) v.bakimTarih = r.sonrakiTarih; }
+}
+function put(c, r) {
+  const i = DB[c].findIndex(x => x.id === r.id);
+  if (i < 0) DB[c].push(r); else DB[c][i] = r;
+  if (c === 'seferler' && r.yukId) {
+    const y = get('yukTalepleri', r.yukId);
+    if (y) y.durum = r.durum === 'İptal' ? 'Yeni' : 'Sefere Çevrildi';
+  }
+  commit(); render();
+}
+function edit(c, id, preset = {}) {
+  const old = id ? get(c, id) : null, v = { ...old, ...preset };
+  modal((old ? 'Düzenle: ' : 'Yeni: ') + SCH[c].t,
+    SCH[c].f.map(f => field(f, v[f.k] ?? (!old && ['tarih', 'cikisTarih'].includes(f.k) ? today() : ''))).join(''),
+    fd => {
+      const r = { ...v, id: old?.id || uid() };
+      SCH[c].f.forEach(f => r[f.k] = f.y === '?' ? fd.has(f.k) : f.y === '#' ? Number(fd.get(f.k)) : fd.get(f.k).trim());
+      const err = check(c, r, old);
+      if (err) return toast(err, 'danger');
+      put(c, r); toast('Kaydedildi.');
+    });
+}
+const LINKS = {
+  araclar: 'seferler.aracId giderler.aracId servisler.varlikId lastikler.varlikId yukTalepleri.aracId',
+  dorseler: 'seferler.dorseId servisler.varlikId lastikler.varlikId', kaptanlar: 'seferler.kaptanId kaptanHareket.kaptanId',
+  cariler: 'seferler.cariId yukTalepleri.cariId cariHareket.cariId', yukTalepleri: 'seferler.yukId'
+};
+function del(c, id) {
+  if ((LINKS[c] || '').split(' ').filter(Boolean).some(p => { const [t, k] = p.split('.'); return DB[t].some(x => x[k] === id); }))
+    return toast('Bağlı kayıtları olduğu için silinemez.', 'warning');
+  if (!confirm('Kayıt silinsin mi?')) return;
+  if (c === 'seferler') {
+    const y = get('yukTalepleri', get(c, id)?.yukId); if (y) y.durum = 'Yeni';
+    DB.giderler.forEach(g => { if (g.seferId === id) g.seferId = ''; });
+  }
+  if (c === 'dorseler') DB.araclar.forEach(a => { if (a.dorseId === id) a.dorseId = ''; });
+  DB[c] = DB[c].filter(x => x.id !== id);
+  commit(); render();
 }
 
-onAuthStateChanged(auth, async user => {
-  if (!user) return setBadge('Giriş bekleniyor', 'bg-secondary');
+/* ---------- Hesaplamalar ---------- */
+function cariBal(id) {
+  const a = sum(DB.seferler.filter(s => s.cariId === id && done(s)), 'navlunTutar');
+  const h = t => sum(DB.cariHareket.filter(x => x.cariId === id && x.tur === t));
+  return [a, h('Tahsilat'), h('Ödeme'), a - h('Tahsilat') + h('Ödeme')];
+}
+function kapBal(id) {
+  const h = (...t) => sum(DB.kaptanHareket.filter(x => x.kaptanId === id && t.includes(x.tur)));
+  const e = sum(DB.seferler.filter(s => s.kaptanId === id && done(s)), 'hakedis') + h('Hakediş');
+  return [e, h('Avans', 'Ödeme'), e - h('Avans', 'Ödeme')];
+}
+function ledger() {
+  const trips = DB.seferler.filter(done);
+  return {
+    inc: trips.map(s => ({ tarih: s.cikisTarih, tutar: s.navlunTutar, v: s.aracId })),
+    exp: [
+      ...DB.giderler.map(g => ({ tarih: g.tarih, tutar: g.tutar, k: g.tur, v: g.aracId || get('seferler', g.seferId)?.aracId })),
+      ...DB.servisler.map(x => ({ tarih: x.tarih, tutar: x.tutar, k: 'Servis / Bakım', v: x.varlikId })),
+      ...DB.lastikler.map(x => ({ tarih: x.takmaTarih, tutar: x.tutar, k: 'Lastik', v: x.varlikId })),
+      ...trips.map(s => ({ tarih: s.cikisTarih, tutar: s.hakedis, k: 'Kaptan Hakedişi', v: s.aracId })),
+      ...DB.kaptanHareket.filter(x => x.tur === 'Hakediş').map(x => ({ tarih: x.tarih, tutar: x.tutar, k: 'Kaptan Hakedişi' }))
+    ]
+  };
+}
+const docsList = days => ['araclar', 'dorseler', 'kaptanlar'].flatMap(c => DB[c].flatMap(r => SCH[c].f.filter(f => f.y === '!' && r[f.k]).map(f =>
+  ({ ad: nm(r), belge: f.l.replace(' Bitiş', ''), tarih: r[f.k], gun: Math.round((new Date(r[f.k]) - new Date(today())) / 864e5) }))))
+  .filter(x => x.gun <= days).sort((a, b) => a.gun - b.gun);
+
+/* ---------- Arayüz parçaları ---------- */
+const btn = (a, t, c = 'outline-primary') => `<button type="button" class="btn btn-sm btn-${c} me-1" data-a="${a}">${t}</button>`;
+const tbl = (h, rows) => `<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length
+  ? rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')
+  : `<tr><td colspan="${h.length}" class="text-center text-muted py-3">Henüz kayıt yok.</td></tr>`}</tbody></table></div>`;
+const card = (t, body, extra = '') => `<div class="card mb-3"><div class="card-header d-flex gap-1 align-items-center flex-wrap"><b class="me-auto">${t}</b>${extra}${btn('csv', 'CSV', 'outline-success')}</div>${body}</div>`;
+const stats = a => `<div class="row g-2 mb-3">${a.map(([t, v, m]) => `<div class="col-6 col-lg"><div class="card p-3 h-100" ${m && can(m) ? `data-a="go:${m}" role="button"` : ''}><small class="text-muted">${t}</small><b class="fs-4">${v}</b></div></div>`).join('')}</div>`;
+const monthInput = () => `<input type="month" class="form-control form-control-sm w-auto" data-month value="${ay}">`;
+const docCard = days => card(`${days} gün içinde dolacak veya süresi geçmiş belgeler`, tbl(['Araç / Kaptan', 'Belge', 'Tarih', 'Kalan'],
+  docsList(days).map(x => [esc(x.ad), x.belge, x.tarih, x.gun < 0 ? `<b class="text-danger">${-x.gun} gün geçti</b>` : x.gun + ' gün'])));
+
+function grid(c, cols, { rows = DB[c], title = SCH[c].t, add = true, extra = '', view = () => '', acts = () => '' } = {}) {
+  const F = k => SCH[c].f.find(f => f.k === k);
+  const cell = (r, k) => {
+    if (Array.isArray(k)) return k[1](r);
+    const f = F(k), v = r[k];
+    return f.y === '@' ? refName(f.o, v) : f.y === '#' ? (f.l.includes('₺') ? tl(v) : num(v)) : esc(v || '—');
+  };
+  return card(title, tbl([...cols.map(k => Array.isArray(k) ? k[0] : F(k).l), 'İşlem'], rows.map(r => [...cols.map(k => cell(r, k)),
+    `<span class="text-nowrap">${view(r)}${ro() ? '' : acts(r) + btn(`edit:${c}:${r.id}`, 'Düzenle') + btn(`del:${c}:${r.id}`, 'Sil', 'outline-danger')}</span>`])),
+    extra + (add && !ro() ? btn(`edit:${c}`, '+ Ekle', 'primary') : ''));
+}
+function history(kind) {
+  const k = kind === 'kaptan', r = get(k ? 'kaptanlar' : 'cariler', detail), key = k ? 'kaptanId' : 'cariId';
+  if (!r) { detail = ''; return PAGES[kind](); }
+  return btn('hist:', 'Listeye dön', 'dark mb-2')
+    + card(esc(nm(r)) + ' — sefer geçmişi', tbl(['Sefer', 'Tarih', 'Güzergah', 'Durum', k ? 'Hakediş' : 'Navlun'],
+      DB.seferler.filter(s => s[key] === r.id).map(s => [esc(s.seferNo), esc(s.cikisTarih), route(s), badge(s.durum), tl(k ? s.hakedis : s.navlunTutar)])))
+    + card('Hareketler', tbl(['Tarih', 'Tür', 'Tutar', 'Açıklama'],
+      DB[k ? 'kaptanHareket' : 'cariHareket'].filter(x => x[key] === r.id).map(x => [esc(x.tarih), esc(x.tur), tl(x.tutar), esc(x.aciklama)])));
+}
+
+/* ---------- Sayfalar ---------- */
+const PAGES = {
+  ana() {
+    const y = DB.seferler.filter(s => s.durum === 'Yolda');
+    return stats([
+      ['Boş çekici', DB.araclar.filter(a => status(a) === 'Boş').length, 'filo'], ['Yoldaki sefer', y.length, 'sefer'],
+      ['Serviste', DB.araclar.filter(a => status(a) === 'Serviste').length, 'servis'], ['Geciken sefer', y.filter(late).length, 'sefer'],
+      ['Açık yük talebi', DB.yukTalepleri.filter(x => ['Yeni', 'Planlandı'].includes(x.durum)).length, 'yuk']])
+      + card('Yoldaki seferler', tbl(['Sefer', 'Çekici', 'Kaptan', 'Güzergah', 'Tahmini varış', 'Durum'],
+        y.map(s => [esc(s.seferNo), refName('araclar', s.aracId), refName('kaptanlar', s.kaptanId), route(s), esc(s.tahminiVaris), badge(late(s) ? 'Gecikti' : 'Yolda')])))
+      + docCard(30);
+  },
+  takvim() {
+    const [y, m] = ay.split('-').map(Number);
+    const days = Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => `${ay}-${String(i + 1).padStart(2, '0')}`);
+    const end = s => s.varisTarih || (late(s) ? today() : s.tahminiVaris);
+    const bar = (a, d) => {
+      const s = DB.seferler.find(s => s.aracId === a.id && s.durum !== 'İptal' && s.cikisTarih <= d && d <= end(s));
+      if (!s) return '';
+      const color = late(s) ? 'danger' : s.durum === 'Yolda' ? 'primary' : s.durum === 'Planlandı' ? 'info' : 'secondary';
+      return `<span class="d-block rounded bg-${color}" title="${esc(s.seferNo)}: ${route(s)}" ${can('sefer') && !ro() ? `data-a="edit:seferler:${s.id}"` : ''}>&nbsp;</span>`;
+    };
+    return card('Çekici & sefer takvimi', `<div class="table-responsive"><table class="table table-bordered gantt mb-0"><tr><th>Çekici</th>${days.map((d, i) => `<th class="${d === today() ? 'table-warning' : ''}">${i + 1}</th>`).join('')}</tr>${DB.araclar.map(a => `<tr><td>${esc(a.plaka)}</td>${days.map(d => `<td>${bar(a, d)}</td>`).join('')}</tr>`).join('')}</table></div>
+      <div class="p-2 small">${badge('Planlandı')} ${badge('Yolda')} ${badge('Gecikti')} <span class="badge text-bg-secondary">Teslim Edildi</span></div>`, monthInput());
+  },
+  ozet() {
+    const L = ledger(), n = t => DB.araclar.filter(a => status(a) === t).length;
+    return stats([['Çekici', DB.araclar.length], ['Seferde', n('Seferde')], ['Boş', n('Boş')], ['Serviste', n('Serviste')], ['Dorse', DB.dorseler.length],
+      ['Eşleşmemiş dorse', DB.dorseler.filter(d => !DB.araclar.some(a => a.dorseId === d.id)).length]])
+      + card('Çekici performansı (tüm zamanlar)', tbl(['Plaka', 'Dorse', 'Durum', 'KM', 'Sefer', 'Navlun', 'Gider', 'Net'], DB.araclar.map(a => {
+        const g = sum(L.inc.filter(x => x.v === a.id)), e = sum(L.exp.filter(x => x.v === a.id || (a.dorseId && x.v === a.dorseId)));
+        return [esc(a.plaka), refName('dorseler', a.dorseId), badge(status(a)), num(a.km), DB.seferler.filter(s => s.aracId === a.id && done(s)).length, tl(g), tl(e), `<b>${tl(g - e)}</b>`];
+      })))
+      + docCard(60);
+  },
+  finans() {
+    const L = ledger(), m = (a, p) => a.filter(x => (x.tarih || '').startsWith(p));
+    const inc = sum(m(L.inc, ay)), exp = m(L.exp, ay);
+    const months = [...new Set([...L.inc, ...L.exp].map(x => (x.tarih || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+    return stats([['Gelir (navlun)', tl(inc)], ['Gider', tl(sum(exp))], ['Net', tl(inc - sum(exp))]])
+      + card('Seçili ayın gider dağılımı', tbl(['Kalem', 'Tutar'], [...new Set(exp.map(x => x.k))].map(k => [esc(k), tl(sum(exp.filter(x => x.k === k)))])), monthInput())
+      + card('Aylık karşılaştırma', tbl(['Ay', 'Gelir', 'Gider', 'Net'], months.map(p => { const g = sum(m(L.inc, p)), e = sum(m(L.exp, p)); return [p, tl(g), tl(e), tl(g - e)]; })));
+  },
+  filo() {
+    return grid('araclar', ['plaka', 'marka', 'model', 'km', 'dorseId', ['Durum', a => badge(status(a))], 'muayeneBitis', 'sigortaBitis', 'bakimTarih'],
+      { acts: a => a.dorseId ? btn(`ayir:${a.id}`, 'Dorseyi ayır', 'outline-dark') : btn(`edit:araclar:${a.id}`, 'Dorse eşleştir', 'outline-dark') })
+      + grid('dorseler', ['plaka', 'tip', 'marka', 'tonaj', ['Bağlı çekici', d => esc(DB.araclar.find(a => a.dorseId === d.id)?.plaka || '—')], 'durum', 'muayeneBitis', 'sigortaBitis', 'bakimTarih']);
+  },
+  sefer() {
+    const F = { aktif: ['Aktif', s => ['Planlandı', 'Yolda'].includes(s.durum)], hepsi: ['Tümü', () => true], geciken: ['Geciken', late], fatura: ['Faturasız', s => s.durum === 'Teslim Edildi' && !s.faturaKesildi] };
+    return grid('seferler', [['Sefer', s => esc(s.seferNo)], ['Çekici / Dorse', s => refName('araclar', s.aracId) + ' / ' + refName('dorseler', s.dorseId)], 'kaptanId', 'cariId', ['Güzergah', route], 'cikisTarih', 'tahminiVaris', 'navlunTutar',
+      ['Gider + hakediş', s => tl(sum(DB.giderler.filter(g => g.seferId === s.id)) + Number(s.hakedis || 0))], ['Durum', s => badge(late(s) ? 'Gecikti' : s.durum)]], {
+      rows: DB.seferler.filter(F[filt][1]).reverse(),
+      extra: Object.entries(F).map(([k, [t]]) => btn(`filt:${k}`, t, k === filt ? 'dark' : 'outline-dark')).join(''),
+      acts: s => (s.durum === 'Planlandı' ? btn(`durum:${s.id}:Yolda`, 'Yola çıkar', 'success') : '')
+        + (s.durum === 'Yolda' ? btn(`edit:seferler:${s.id}:teslim`, 'Teslim et', 'success') : '')
+        + btn(`gider:${s.id}`, '+ Gider', 'outline-dark')
+        + (s.durum === 'Teslim Edildi' ? btn(`fatura:${s.id}`, s.faturaKesildi ? 'Fatura ✓' : 'Fatura kesildi', 'outline-success') : '')
+    }) + grid('giderler', ['seferId', 'tur', 'tarih', 'tutar', 'aciklama'], { rows: DB.giderler.filter(g => g.seferId), title: 'Sefere bağlı giderler', add: false });
+  },
+  yuk() {
+    const cols = ['yuklemeTarih', 'cariId', ['Güzergah', route], 'yukBilgi', 'navlunTutar', 'aracId', ['Durum', y => badge(y.durum)]];
+    const q = DB.yukTalepleri.filter(y => ['Yeni', 'Planlandı'].includes(y.durum)).sort((a, b) => (a.yuklemeTarih || '9').localeCompare(b.yuklemeTarih || '9'));
+    return grid('yukTalepleri', cols, { rows: q, title: 'Planlama kuyruğu', acts: y => btn(`cevir:${y.id}`, 'Sefere dönüştür', 'success') })
+      + grid('yukTalepleri', cols, { rows: DB.yukTalepleri.filter(y => !q.includes(y)), title: 'Sonuçlanan talepler', add: false });
+  },
+  kaptan() {
+    if (detail) return history('kaptan');
+    return grid('kaptanlar', ['adSoyad', 'telefon', 'ehliyet', 'ehliyetBitis', 'srcBitis', ['Sefer', k => DB.seferler.filter(s => s.kaptanId === k.id).length],
+      ['Hakediş', k => tl(kapBal(k.id)[0])], ['Avans + ödeme', k => tl(kapBal(k.id)[1])], ['Bakiye', k => `<b>${tl(kapBal(k.id)[2])}</b>`]],
+      { view: k => btn(`hist:${k.id}`, 'Geçmiş', 'outline-dark') })
+      + grid('kaptanHareket', ['kaptanId', 'tur', 'tarih', 'tutar', 'aciklama']);
+  },
+  cari() {
+    if (detail) return history('cari');
+    return grid('cariler', ['unvan', 'tur', 'telefon', ['Sefer alacağı', c => tl(cariBal(c.id)[0])], ['Tahsilat', c => tl(cariBal(c.id)[1])],
+      ['Ödeme', c => tl(cariBal(c.id)[2])], ['Bakiye', c => `<b>${tl(cariBal(c.id)[3])}</b>`]], { view: c => btn(`hist:${c.id}`, 'Ekstre', 'outline-dark') })
+      + grid('cariHareket', ['cariId', 'tur', 'tarih', 'tutar', 'aciklama']);
+  },
+  servis() {
+    return grid('servisler', ['varlikId', 'tur', 'tarih', 'km', 'tutar', 'sonrakiTarih', 'aciklama'])
+      + grid('lastikler', ['seriNo', 'marka', 'ebat', 'varlikId', 'konum', 'durum', 'takmaKm', 'tutar'])
+      + grid('giderler', ['tur', 'tarih', 'aracId', 'seferId', 'litre', 'tutar', 'aciklama']);
+  },
+  kullanici() { loadUsers(); return '<div id="users">Yükleniyor…</div>'; }
+};
+
+/* ---------- Kullanıcılar ve yetkiler ---------- */
+async function loadUsers() {
+  try { USERS = (await getDocs(collection(fs, 'kullanicilar'))).docs.map(d => ({ ...d.data(), id: d.id })); }
+  catch (e) { if ($('users')) $('users').textContent = 'Kullanıcılar okunamadı, Firestore kurallarını kontrol edin: ' + e.code; return; }
+  if (!$('users')) return;
+  $('users').innerHTML = card('Kullanıcılar ve yetkiler', tbl(['Kullanıcı adı', 'Şifre', 'Ad Soyad', 'Rol / Görev', 'Modüller', 'İşlem'], USERS.map(u => [
+    esc(u.ad),
+    u.sifre ? `<span data-p="${esc(u.sifre)}">••••••</span> ${btn('pw', '<i class="fa-solid fa-eye"></i>', 'light')}` : '<small class="text-muted">kayıtlı değil</small>',
+    esc(u.adSoyad || '—'), esc(u.gorev || '—') + (u.rol === 'gor' ? ' (salt okunur)' : ''),
+    (u.moduller || LEGACY).map(m => `<span class="badge text-bg-light border">${MOD[m]?.[0]}</span>`).join(' '),
+    ro() ? '' : btn(`user:${u.id}`, 'Düzenle') + btn(`userdel:${u.id}`, 'Sil', 'outline-danger')])),
+    ro() ? '' : btn('user', '+ Kullanıcı ekle', 'primary'));
+}
+function userForm(id) {
+  const u = USERS.find(x => x.id === id), mods = u ? (u.moduller || LEGACY) : ['ana'];
+  const inp = (n, l, v, x = '') => `<label class="col-md-6 small">${l}<input class="form-control" name="${n}" value="${esc(v)}" ${x}></label>`;
+  modal(u ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı',
+    inp('ad', 'Kullanıcı adı *', u?.ad, 'required minlength="3" autocapitalize="none" autocomplete="off"')
+    + `<label class="col-md-6 small">Şifre (en az 6) *<span class="input-group"><input class="form-control" name="sifre" type="password" value="${esc(u?.sifre)}" required minlength="6" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary" data-a="eye" title="Şifre göster / gizle"><i class="fa-solid fa-eye"></i></button></span></label>`
+    + inp('adSoyad', 'Ad Soyad', u?.adSoyad) + inp('gorev', 'Rol / Görev', u?.gorev)
+    + `<div class="col-12"><label><input type="checkbox" name="ro" ${u?.rol === 'gor' ? 'checked' : ''}> Salt okunur (ekleyemez, silemez)</label><hr class="my-2"><b>Modül yetkileri</b> ${btn('all', 'Tümünü seç / kaldır', 'link')}</div>`
+    + Object.entries(MOD).map(([k, [t]]) => `<label class="col-md-6"><input type="checkbox" name="m" value="${k}" ${k === 'cikis' ? 'checked disabled' : mods.includes(k) ? 'checked' : ''}> ${t}</label>`).join(''),
+    fd => saveUser(u, fd));
+}
+async function removeUser(u) {
+  await deleteDoc(doc(fs, 'kullanicilar', u.id)); // erişim hemen kapanır
+  if (u.sifre) try { await deleteUser((await signIn(auth2, mailOf(u.ad), u.sifre)).user); } catch (e) { console.warn(e); }
+}
+async function saveUser(old, fd) {
+  const mail = mailOf(fd.get('ad')), ad = mail.split('@')[0], sifre = fd.get('sifre');
+  if (ad.length < 3 || mail === ADMIN || USERS.some(x => x.id !== old?.id && x.ad === ad)) return toast('Kullanıcı adı geçersiz veya kullanımda.', 'danger');
   try {
-    if (user.email === ADMIN) rol = 'admin';
-    else {
-      const k = await getDoc(doc(fs, 'kullanicilar', user.uid));
-      if (!k.exists()) { await signOut(auth); $('girisHata').textContent = 'Bu kullanıcının erişimi yok.'; return; }
-      rol = k.data().rol;
+    let id = old?.id;
+    if (!old || old.ad !== ad) { // yeni hesap (ad değişince de)
+      try { id = (await signUp(auth2, mail, sifre)).user.uid; }
+      catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; id = (await signIn(auth2, mail, sifre)).user.uid; }
+    } else if (sifre !== old.sifre) { // eski kayıtta şifre yoksa mevcut şifre doğrulanır
+      const { user } = await signIn(auth2, mail, old.sifre || sifre);
+      if (old.sifre) await updatePassword(user, sifre);
     }
-  } catch (err) { $('girisHata').textContent = 'Veritabanı hatası: ' + err.code + ' (kuralları kontrol edin)'; return; }
+    await setDoc(doc(fs, 'kullanicilar', id), { ad, sifre, adSoyad: fd.get('adSoyad'), gorev: fd.get('gorev'), rol: fd.has('ro') ? 'gor' : 'duzenle', moduller: [...fd.getAll('m'), 'cikis'] });
+    if (old && old.id !== id) await removeUser(old);
+    toast('Kullanıcı kaydedildi.'); loadUsers();
+  } catch (e) {
+    return toast(/invalid-credential|wrong-password|already-in-use/.test(e.code) ? 'Bu ad daha önce kullanılmış veya şifre uyuşmuyor. Mevcut şifreyi yazın ya da başka ad seçin.' : 'Kaydedilemedi: ' + e.code, 'danger');
+  } finally { await signOut(auth2); }
+}
 
-  document.querySelector('#sidebar .p-2').insertAdjacentHTML('beforeend',
-    (rol === 'admin' ? `<a class="submenu-item rounded ps-3" onclick="loadPage('kullanicilar','Kullanıcılar ve Yetkiler','Yönetim',this)"><i class="fa-solid fa-users me-2 text-info"></i> Kullanıcılar ve Yetkiler</a>` : '') +
-    `<a class="submenu-item rounded ps-3" id="cikisBtn"><i class="fa-solid fa-right-from-bracket me-2 text-danger"></i> Çıkış (${esc(user.email.split('@')[0])})</a>`);
-  $('cikisBtn').onclick = cikis;
+/* ---------- Yedek / CSV ---------- */
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text])); a.download = name; a.click();
+}
+function csv(t) {
+  const skip = [...t.rows[0].cells].findIndex(c => c.textContent === 'İşlem');
+  download(`${page}_${today()}.csv`, '\ufeff' + [...t.rows].map(r => [...r.cells].filter((_, i) => i !== skip).map(c => {
+    let v = (c.querySelector('[title]')?.title || c.innerText).trim().replace(/\s+/g, ' ');
+    if (/^[=+@]/.test(v)) v = "'" + v;
+    return `"${v.replace(/"/g, '""')}"`;
+  }).join(';')).join('\r\n'));
+}
+function importBackup() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+  i.onchange = async () => {
+    try {
+      const d = JSON.parse(await i.files[0].text());
+      if (!Array.isArray(d.araclar)) throw 0;
+      if (!confirm('Mevcut veriler yedekteki verilerle değiştirilsin mi?')) return;
+      DB = norm(d); commit(); render(); toast('Yedek yüklendi.');
+    } catch { toast('Geçersiz yedek dosyası.', 'danger'); }
+  };
+  i.click();
+}
 
-  dur = onSnapshot(docRef, snap => {
-    if (snap.metadata.hasPendingWrites) return;
-    if (!snap.exists() && snap.metadata.fromCache) return;
+/* ---------- Gezinme, yetki ve olaylar ---------- */
+function render() {
+  if (!DB || !ME) return;
+  const allowed = Object.keys(MOD).filter(m => m !== 'cikis' && can(m));
+  if (!allowed.includes(page)) page = allowed[0] || '';
+  $('menu').innerHTML = allowed.map(m => `<a class="nav-link rounded ${m === page ? 'active' : ''}" role="button" data-a="go:${m}"><i class="fa-solid fa-${MOD[m][1]} fa-fw me-2"></i>${MOD[m][0]}</a>`).join('')
+    + `<a class="nav-link text-warning" role="button" data-a="cikis"><i class="fa-solid fa-right-from-bracket fa-fw me-2"></i>Çıkış (${esc(ME.ad)})</a>`;
+  $('pt').textContent = page ? MOD[page][0] : 'Yetki tanımlı değil';
+  $('tools').innerHTML = isMaster() ? btn('yedek', '<i class="fa-solid fa-download" title="Yedek al"></i>', 'outline-secondary')
+    + btn('yukle', '<i class="fa-solid fa-upload" title="Yedek yükle"></i>', 'outline-secondary')
+    + btn('sifirla', '<i class="fa-solid fa-trash" title="Tüm verileri sıfırla"></i>', 'outline-danger') : '';
+  $('ws').innerHTML = page ? PAGES[page]() : '<div class="alert alert-warning">Hesabınıza henüz modül yetkisi verilmemiş.</div>';
+}
+function go(p) {
+  if (!can(p)) return toast('Bu modül için yetkiniz yok.', 'danger');
+  page = p; detail = ''; render();
+  bootstrap.Offcanvas.getInstance($('nav'))?.hide();
+}
+const A = { // görüntüleme işlemleri
+  go: (el, p) => go(p),
+  eye: el => { const i = el.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; el.firstElementChild.classList.toggle('fa-eye-slash'); },
+  pw: el => { const s = el.previousElementSibling; s.textContent = s.textContent === '••••••' ? s.dataset.p : '••••••'; },
+  hist: (el, id) => { detail = id; render(); },
+  filt: (el, k) => { filt = k; render(); },
+  csv: el => csv(el.closest('.card').querySelector('table')),
+  all: () => { const b = [...$('mb').querySelectorAll('[name=m]:not(:disabled)')], v = !b.every(x => x.checked); b.forEach(x => x.checked = v); },
+  cikis: async () => { await signOut(auth); location.reload(); },
+  yedek: () => isMaster() && download(`tir_yedek_${today()}.json`, JSON.stringify(DB)),
+  yukle: () => isMaster() && importBackup(),
+  sifirla: () => { if (isMaster() && confirm('TÜM filo verileri silinsin mi? Bu işlem geri alınamaz.')) { DB = norm(); commit(); render(); } }
+};
+const W = { // yazma işlemleri (yetki kontrolünden geçer)
+  edit: (c, id, mode) => edit(c, id, mode === 'teslim' ? { durum: 'Teslim Edildi', varisTarih: today(), varisKm: get('araclar', get(c, id).aracId)?.km || 0 } : {}),
+  del,
+  ayir: id => {
+    if (active('aracId', id)) return toast('Seferdeki çekiciden dorse ayrılamaz.', 'warning');
+    get('araclar', id).dorseId = ''; commit(); render();
+  },
+  durum: (id, d) => {
+    const old = get('seferler', id), r = { ...old, durum: d }, err = check('seferler', r, old);
+    if (err) return toast(err, 'danger');
+    put('seferler', r);
+  },
+  gider: id => edit('giderler', '', { seferId: id, aracId: get('seferler', id).aracId }),
+  fatura: id => { const s = get('seferler', id); s.faturaKesildi = !s.faturaKesildi; commit(); render(); },
+  cevir: id => {
+    const y = get('yukTalepleri', id);
+    edit('seferler', '', { yukId: id, cariId: y.cariId, cikisYer: y.cikisYer, varisYer: y.varisYer, yukBilgi: y.yukBilgi, navlunTutar: y.navlunTutar, aracId: y.aracId, cikisTarih: y.yuklemeTarih || today() });
+  },
+  user: userForm,
+  userdel: async id => {
+    const u = USERS.find(x => x.id === id);
+    if (!u || !confirm(u.ad + ' kullanıcısı silinsin mi?')) return;
+    try { await removeUser(u); toast('Kullanıcı silindi.'); } catch (e) { toast('Silinemedi: ' + e.code, 'danger'); }
+    await signOut(auth2); loadUsers();
+  }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const [a, ...p] = el.dataset.a.split(':');
+  if (A[a]) A[a](el, ...p);
+  else if (!ro() && can(page)) W[a]?.(...p);
+});
+document.addEventListener('change', e => { if (e.target.matches('[data-month]')) { ay = e.target.value || ay; render(); } });
+
+/* ---------- Oturum ---------- */
+const fail = m => $('gh').textContent = m;
+$('gf').onsubmit = async e => {
+  e.preventDefault(); fail('');
+  const f = e.target;
+  try { await signIn(auth, mailOf(f.k.value), f.s.value); }
+  catch (x) { fail(/invalid-credential|wrong-password|user-not-found/.test(x.code) ? 'Kullanıcı adı veya şifre yanlış.' : 'Giriş yapılamadı: ' + x.code); }
+};
+let started = false;
+function start() {
+  if (started) return;
+  started = true;
+  onSnapshot(REF, snap => {
+    if (snap.metadata.hasPendingWrites || (!snap.exists() && snap.metadata.fromCache)) return;
     if (snap.exists()) {
-      const eski = localStorage.getItem(DB_KEY);
-      if (!hazir && eski && !localStorage.getItem(DB_KEY + '_onceki')) localStorage.setItem(DB_KEY + '_onceki', eski);
-      localStorage.setItem(DB_KEY, JSON.stringify({ ...createDefaultDB(), ...snap.data().data }));
-      hazir = true;
+      const raw = JSON.stringify(snap.data().data);
+      DB = norm(JSON.parse(raw));
+      if (!snap.data().v2 && !ro()) { localStorage.setItem(KEY + '_v1yedek', raw); commit(); }
     } else {
-      hazir = true;
-      // İlk kurulum: admin'in bilgisayarındaki mevcut veriler buluta taşınır
-      if (rol === 'admin') window.saveDB(getDB()); else localStorage.setItem(DB_KEY, JSON.stringify(createDefaultDB()));
+      DB = norm(JSON.parse(localStorage.getItem(KEY) || '{}'));
+      if (isMaster()) commit();
     }
-    $('girisEkrani').style.display = 'none';
-    setBadge('Ortak Veri Aktif', 'bg-success');
-    // Form doldururken sayfayı yenileme
-    if (!cur[0].startsWith('yeni_') && cur[0] !== 'kullanicilar') yenile();
-  }, err => { setBadge('Bağlantı hatası', 'bg-danger'); $('girisHata').textContent = 'Veri okunamadı: ' + err.code; });
+    $('giris').style.display = 'none';
+    $('sync').textContent = 'Ortak veri aktif';
+    render();
+  }, e => { started = false; fail('Veri okunamadı: ' + e.code); });
+}
+onAuthStateChanged(auth, user => {
+  if (!user) return;
+  if (user.email === ADMIN) { ME = { ad: 'master', rol: 'duzenle', moduller: Object.keys(MOD) }; return start(); }
+  onSnapshot(doc(fs, 'kullanicilar', user.uid), s => {
+    if (!s.exists()) {
+      if (s.metadata.fromCache) return;
+      if (started) return signOut(auth).then(() => location.reload());
+      fail('Bu kullanıcının erişimi yok.'); return signOut(auth);
+    }
+    ME = s.data(); start(); render(); // yetki değişiklikleri anında uygulanır
+  }, e => fail('Yetki okunamadı: ' + e.code));
 });
 </script>
 </body>
