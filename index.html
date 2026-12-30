@@ -240,6 +240,8 @@ function commit() {
 const MD = () => bootstrap.Modal.getOrCreateInstance($('md'));
 function modal(title, html, submit) {
   $('mt').textContent = title;
+  const [no, ok] = $('mf').querySelectorAll('.modal-footer button');
+  no.textContent = 'Vazgeç'; ok.hidden = false;
   $('mb').innerHTML = html;
   $('mf').onsubmit = async e => {
     e.preventDefault();
@@ -562,9 +564,9 @@ const PAGES = {
   },
   kaptan() {
     if (detail) return history('kaptan');
-    return grid('kaptanlar', ['adSoyad', 'telefon', 'ehliyet', 'banka', ['IBAN', ibans], ['Belge uyarıları (30 gün)', k => warnB('kaptanlar', k)], ['Sefer', k => rel('seferler', 'kaptanId', k.id).length],
+    return grid('kaptanlar', ['adSoyad', 'telefon', 'ehliyet', ['Belge uyarıları (30 gün)', k => warnB('kaptanlar', k)], ['Sefer', k => rel('seferler', 'kaptanId', k.id).length],
       ['Hakediş', k => tl(kapBal(k.id)[0])], ['Avans + ödeme', k => tl(kapBal(k.id)[1])], ['Bakiye', k => `<b>${tl(kapBal(k.id)[2])}</b>`]],
-      { view: k => btn(`hist:${k.id}`, 'Geçmiş', 'outline-dark'), filters: { hepsi: ['Tümü', () => true], uyari: ['Belgesi uyarılı', k => warns('kaptanlar', k).length > 0] } })
+      { view: k => btn(`detay:${k.id}`, 'Detaylı bak') + btn(`hist:${k.id}`, 'Geçmiş', 'outline-dark'), filters: { hepsi: ['Tümü', () => true], uyari: ['Belgesi uyarılı', k => warns('kaptanlar', k).length > 0] } })
       + grid('kaptanHareket', ['kaptanId', 'tur', 'tarih', 'tutar', 'aciklama'], { acts: x => btn(`makbuz:${x.id}`, 'Makbuz', 'outline-secondary') });
   },
   cari() {
@@ -688,6 +690,12 @@ function go(p) {
 }
 const A = { // görüntüleme işlemleri
   go: (el, p) => go(p),
+  detay: (el, id) => {
+    const k = get('kaptanlar', id);
+    modal(nm(k) + ' — detaylar', tbl(['Bilgi', 'Değer'], SCH.kaptanlar.f.map(f => [f.l, esc(k[f.k] === true ? 'Evet' : k[f.k] || '—')])), () => true);
+    const [no, ok] = $('mf').querySelectorAll('.modal-footer button');
+    no.textContent = 'Kapat'; ok.hidden = true;
+  },
   emir: (el, id) => { const s = get('seferler', id); yazdir('Sefer Emri ' + esc(s.seferNo), tbl(['Alan', 'Bilgi'], [['Çekici / Dorse', refName('araclar', s.aracId) + ' / ' + refName('dorseler', s.dorseId)], ['Kaptan', refName('kaptanlar', s.kaptanId)], ['Müşteri', refName('cariler', s.cariId)], ['Güzergah', route(s)], ['Yük', esc(s.yukBilgi)], ['Çıkış / Tahmini varış', esc(s.cikisTarih + ' / ' + s.tahminiVaris)]])); },
   makbuz: (el, id) => { const x = get('kaptanHareket', id); yazdir('Kaptan ' + esc(x.tur) + ' Makbuzu', `<p>${refName('kaptanlar', x.kaptanId)}: <b>${tl(x.tutar)}</b></p><p>${esc(x.tarih)} ${esc(x.aciklama)}</p><p>${ibans(get('kaptanlar', x.kaptanId))}</p>`); },
   mutabakat: (el, id) => yazdir('Cari Mutabakat Ekstresi: ' + refName('cariler', id), tbl(['Tarih', 'Tür', 'Açıklama', 'Borç', 'Tahsilat', 'Bakiye'], statement(false, id).reverse().map(x => [esc(x.d), esc(x.t), esc(x.a), tl(x.art), tl(x.eks), tl(x.b)])) + `<p><b>Güncel bakiye: ${tl(cariBal(id)[3])}</b></p>`),
